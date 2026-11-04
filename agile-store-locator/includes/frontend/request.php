@@ -91,7 +91,7 @@ class Request {
 		//$this->add_test_stores();die;
 		
 		$load_all 	 = (isset($_REQUEST['load_all']) && $_REQUEST['load_all'] == '1' || $output_return)?	true:false;
-		$accordion   = (isset($_REQUEST['layout']) && $_REQUEST['layout'] == '1')?true:false;
+		$accordion   = false;
 		$category    = (isset($_REQUEST['category']))? sanitize_text_field($_REQUEST['category']):null;
 		$exclude_categories = (isset($_REQUEST['exclude_categories']))? sanitize_text_field($_REQUEST['exclude_categories']):null;
 		$stores      = (isset($_REQUEST['stores']))? sanitize_text_field($_REQUEST['stores']):null;

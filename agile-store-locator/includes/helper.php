@@ -192,6 +192,10 @@ class Helper {
 
     $files = [];
 
+    if (!is_dir($dir) || !is_readable($dir)) {
+      return $files;
+    }
+
     //  scan the files
     $dir_files = scandir($dir);
 
@@ -2243,7 +2247,17 @@ class Helper {
     }
 
     //  default labels for the translation
-    $listing_labels = ['view_desc' => 'View Description', 'directions' => 'Directions', 'website' => 'Website', 'view_branches' => 'View All Branches'];
+    $listing_labels = [
+      'featured'      => 'Featured',
+      'opened'        => 'Open',
+      'closed'        => 'Closed',
+      'closes'        => 'closes',
+      'opens'         => 'opens',
+      'view_desc'     => 'View Description',
+      'directions'    => 'Directions',
+      'website'       => 'Website',
+      'view_branches' => 'View All Branches',
+    ];
 
 
     $tmpls_sections  = ['list', 'infobox'];

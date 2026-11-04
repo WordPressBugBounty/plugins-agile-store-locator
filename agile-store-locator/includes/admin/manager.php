@@ -268,6 +268,10 @@ class Manager extends Base {
     $asl_common_map_ver = file_exists($asl_common_map_path) ? filemtime($asl_common_map_path) : $this->version;
     wp_register_script( $this->AgileStoreLocator.'-common-map', ASL_URL_PATH . 'public/js/asl-common-map.js', array(), $asl_common_map_ver, false );
     wp_localize_script($this->AgileStoreLocator.'-common-map', 'ASL_NOMINATIM_CONFIG', ['ajaxUrl' => admin_url('admin-ajax.php')]);
+    $asl_kml_path = ASL_PLUGIN_PATH . 'public/js/asl-kml.js';
+    $asl_kml_ver = file_exists($asl_kml_path) ? filemtime($asl_kml_path) : $this->version;
+    wp_register_script( $this->AgileStoreLocator.'-kml', ASL_URL_PATH . 'public/js/asl-kml.js', array($this->AgileStoreLocator.'-common-map'), $asl_kml_ver, false );
+    wp_localize_script($this->AgileStoreLocator.'-kml', 'ASL_KML_CONFIG', ['assetUrl' => ASL_URL_PATH . 'public/js/vendor/']);
     wp_register_script( $this->AgileStoreLocator.'-maplibre', ASL_URL_PATH . 'public/js/maplibre-gl.js', array(), $this->version, false );
     wp_register_style( $this->AgileStoreLocator.'-maplibre', ASL_URL_PATH . 'public/css/maplibre-gl.css', array(), $this->version );
     wp_register_style( $this->AgileStoreLocator.'-maplibre-asl', ASL_URL_PATH . 'public/css/asl-maplibre.css', array($this->AgileStoreLocator.'-maplibre'), $this->version );
@@ -373,6 +377,12 @@ class Manager extends Base {
       wp_enqueue_script($this->AgileStoreLocator.'-common-map');
       wp_enqueue_style($this->AgileStoreLocator.'-autocomplete');
       $map_vendor = \AgileStoreLocator\Helper::get_configs('map_vendor');
+      if ('customize-map' === $admin_page && 'google' === strtolower((string) $map_vendor)) {
+        $map_customize = json_decode((string) \AgileStoreLocator\Helper::get_setting('map', 'map_customize'), true);
+        if (!is_array($map_customize) || !array_key_exists('kml_enabled', $map_customize) || !empty($map_customize['kml_enabled'])) {
+          wp_enqueue_script($this->AgileStoreLocator.'-kml');
+        }
+      }
       if ('maplibre' === strtolower((string) $map_vendor)) {
         wp_enqueue_style($this->AgileStoreLocator.'-maplibre');
         wp_enqueue_style($this->AgileStoreLocator.'-maplibre-asl');

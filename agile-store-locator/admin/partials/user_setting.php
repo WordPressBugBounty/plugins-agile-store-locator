@@ -1389,12 +1389,6 @@ if($level_mode === true){ ?>
                                                         <option value="0">
                                                             <?php echo esc_attr__('List Format','asl_locator') ?>
                                                         </option>
-                                                        <option value="1">
-                                                            <?php echo esc_attr__('Accordion (States, Cities, Countries)','asl_locator') ?>
-                                                        </option>
-                                                        <option value="2">
-                                                            <?php echo esc_attr__('Accordion (Categories)','asl_locator') ?>
-                                                        </option>
                                                     </select>
                                                 </div>
                                             </div>

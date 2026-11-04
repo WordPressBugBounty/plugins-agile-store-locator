@@ -100,8 +100,6 @@ class StoreLocator
                 'param_name'  => 'layout',
                 'value'       => $this->inherit_option() + array(
                     __('List Format', 'asl_locator')                              => '0',
-                    __('Accordion (States, Cities, Countries)', 'asl_locator')    => '1',
-                    __('Accordion (Categories)', 'asl_locator')                   => '2',
                 ),
                 'std'         => '',
                 'description' => __('Choose how store results are grouped in the list.', 'asl_locator'),

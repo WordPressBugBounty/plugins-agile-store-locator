@@ -79,6 +79,7 @@ class GoogleMap extends Base {
     foreach (['trafic_layer', 'transit_layer', 'bike_layer', 'marker_animations'] as $option_key) {
       $customization[$option_key] = empty($data_map[$option_key]) ? 0 : 1;
     }
+    $customization['kml_enabled'] = empty($data_map['kml_enabled']) ? 0 : 1;
 
     $customization['map_controls'] = [];
     foreach (['cameracontrol', 'zoomcontrol', 'streetviewcontrol', 'fullscreencontrol', 'maptypecontrol'] as $control_key) {

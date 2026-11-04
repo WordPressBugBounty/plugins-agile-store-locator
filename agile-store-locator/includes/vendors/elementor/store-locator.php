@@ -203,8 +203,6 @@ class StoreLocator extends \Elementor\Widget_Base {
 				'options' => array(
 					'' => esc_html__('Use saved setting','asl_locator'),
 					'0' => esc_attr__('List Format','asl_locator'),
-					'1' => esc_attr__('Accordion (States, Cities, Countries)','asl_locator'),
-					'2' => esc_attr__('Accordion (Categories)','asl_locator'),
 				),
 			]
 		);

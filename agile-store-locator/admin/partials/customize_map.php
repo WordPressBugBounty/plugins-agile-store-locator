@@ -219,6 +219,13 @@
                                 <p><?php echo esc_html__('Manage your uploaded KML overlays.', 'asl_locator'); ?></p>
                             </div>
                             <div class="asl-kml-header-actions">
+                                <label class="asl-kml-enable" for="asl-kml-enabled">
+                                    <span><?php echo esc_html__('Enable KML overlays', 'asl_locator'); ?></span>
+                                    <span class="asl-kml-toggle">
+                                        <input type="checkbox" id="asl-kml-enabled"<?php checked(!isset($map_customize['kml_enabled']) || !empty($map_customize['kml_enabled'])); ?><?php disabled($asl_non_google_map); ?>>
+                                        <span aria-hidden="true"></span>
+                                    </span>
+                                </label>
                                 <label class="asl-kml-search" for="asl-kml-search">
                                     <span class="screen-reader-text"><?php echo esc_html__('Search KML files', 'asl_locator'); ?></span>
                                     <input type="search" id="asl-kml-search" class="form-control" placeholder="<?php echo esc_attr__('Search KML files...', 'asl_locator'); ?>">
@@ -332,6 +339,7 @@ var asl_customize_map_l10n = <?php echo wp_json_encode([
     'no_kml'           => __('Choose a KML or KMZ file to upload.', 'asl_locator'),
     'kml_available'     => __('Available', 'asl_locator'),
     'kml_previewing'    => __('Previewing', 'asl_locator'),
+    'kml_enable_save'   => __('Enable KML overlays and save before previewing files.', 'asl_locator'),
     'kml_preview_error' => __('The KML file could not be previewed. Confirm that it is publicly accessible and valid.', 'asl_locator'),
 ]); ?>;
 

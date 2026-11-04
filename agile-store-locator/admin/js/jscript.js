@@ -3589,6 +3589,9 @@ var asl_engine = window['asl_engine'] || {};
           transit_layer: $('#asl-transit_layer').prop('checked') ? 1 : 0,
           bike_layer: $('#asl-bike_layer').prop('checked') ? 1 : 0,
           marker_animations: $('#asl-marker_animations').prop('checked') ? 1 : 0,
+          kml_enabled: $('#asl-kml-enabled').prop('disabled')
+            ? (parseInt(_asl_map_customize.kml_enabled) === 0 ? 0 : 1)
+            : ($('#asl-kml-enabled').prop('checked') ? 1 : 0),
           map_controls: readMapControls(),
           drawing: (asl_configs && asl_configs.map_vendor === 'maplibre')
             ? (_asl_map_customize.drawing || {})
@@ -3609,6 +3612,9 @@ var asl_engine = window['asl_engine'] || {};
           toastIt(response);
           if (response.success) {
             setDirty(false);
+            if (!$('#asl-kml-enabled').prop('disabled') && $('#asl-kml-enabled').prop('checked') && !window.ASLKml) {
+              window.location.reload();
+            }
           }
         }, 'json');
       }
@@ -3641,6 +3647,7 @@ var asl_engine = window['asl_engine'] || {};
         ['trafic_layer', 'transit_layer', 'bike_layer', 'marker_animations'].forEach(function(optionKey) {
           $('#' + 'asl-' + optionKey).prop('checked', parseInt(_asl_map_customize[optionKey]) === 1);
         });
+        $('#asl-kml-enabled').prop('checked', parseInt(_asl_map_customize.kml_enabled) !== 0);
 
         Object.keys(layerConstructors).forEach(function(layerKey) {
           setLayer(layerKey, parseInt(_asl_map_customize[layerKey]) === 1);
@@ -3682,6 +3689,8 @@ var asl_engine = window['asl_engine'] || {};
         }
         markDirty();
       });
+
+      $('#asl-kml-enabled').off('.aslCustomizeMap').on('change.aslCustomizeMap', markDirty);
 
       $('.asl-map-control-toggle').off('.aslCustomizeMap').on('change.aslCustomizeMap', function() {
         var controlKey = $(this).data('control');
@@ -3754,6 +3763,11 @@ var asl_engine = window['asl_engine'] || {};
         var $button = $(this);
         var labels = window.asl_customize_map_l10n || {};
 
+        if (!window.ASLKml) {
+          atoastr.error(labels.kml_enable_save || 'Enable KML overlays and save before previewing files.');
+          return;
+        }
+
         if ($activeKmlPreview && $activeKmlPreview[0] === $button[0]) {
           kmlPreviewLayer.setMap(null);
           kmlPreviewLayer = null;
@@ -3771,7 +3785,8 @@ var asl_engine = window['asl_engine'] || {};
           $activeKmlPreview.closest('tr').find('.asl-kml-status').removeClass('is-previewing').text(labels.kml_available || 'Available');
         }
 
-        kmlPreviewLayer = new google.maps.KmlLayer($button.data('url'), {
+        kmlPreviewLayer = window.ASLKml.createKmlLayer({
+          url: $button.data('url'),
           preserveViewport: false,
           map: map_object.map_instance
         });
@@ -3779,17 +3794,15 @@ var asl_engine = window['asl_engine'] || {};
         $activeKmlPreview = $button.addClass('active').attr('aria-pressed', 'true');
         $button.closest('tr').find('.asl-kml-status').addClass('is-previewing').text(labels.kml_previewing || 'Previewing');
 
-        google.maps.event.addListenerOnce(previewLayer, 'status_changed', function() {
-          if (previewLayer.getStatus() !== google.maps.KmlLayerStatus.OK) {
-            atoastr.error(labels.kml_preview_error || 'The KML file could not be previewed.');
-            previewLayer.setMap(null);
-            if (kmlPreviewLayer === previewLayer) {
-              $button.removeClass('active').attr('aria-pressed', 'false');
-              $button.closest('tr').find('.asl-kml-status').removeClass('is-previewing').text(labels.kml_available || 'Available');
-              kmlPreviewLayer = null;
-              $activeKmlPreview = null;
-            }
-          }
+        previewLayer.ready.catch(function(error) {
+          if (kmlPreviewLayer !== previewLayer) return;
+          console.error('ASL KML preview:', error);
+          atoastr.error(labels.kml_preview_error || 'The KML file could not be previewed.');
+          previewLayer.setMap(null);
+          $button.removeClass('active').attr('aria-pressed', 'false');
+          $button.closest('tr').find('.asl-kml-status').removeClass('is-previewing').text(labels.kml_available || 'Available');
+          kmlPreviewLayer = null;
+          $activeKmlPreview = null;
         });
       });
 

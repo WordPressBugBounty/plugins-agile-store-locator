@@ -42,11 +42,11 @@
             <ul>
                 <li class="sl-store-status {{if open}}is-open{{else}}is-closed{{/if}}">
                     {{if open}}
-                    <span>Open{{if status_time}} &middot;{{/if}}</span>
-                    {{if status_time}}<div>closes {{:status_time}}</div>{{/if}}
+                    <span>[Open]{{if status_time}} &middot;{{/if}}</span>
+                    {{if status_time}}<div>[closes] {{:status_time}}</div>{{/if}}
                     {{else}}
-                    <span>Closed{{if status_time}} &middot;{{/if}}</span>
-                    {{if status_time}}<div>opens {{:status_time}}</div>{{/if}}
+                    <span>[Closed]{{if status_time}} &middot;{{/if}}</span>
+                    {{if status_time}}<div>[opens] {{:status_time}}</div>{{/if}}
                     {{/if}}
                 </li>
             </ul>
@@ -96,12 +96,12 @@
             </div>
             {{/if}}
             <div class="sl-act-btns sl-act-btns--{{:action_button_display}} ml-auto">
-                <button type="button" class="btn btn-asl s-direction" aria-label="Get directions"><i
+                <button type="button" class="btn btn-asl s-direction" aria-label="[Directions]"><i
                         class="icon-direction-outline" aria-hidden="true"></i><span
                         class="sl-act-btn-text">[Directions]</span></button>
                 {{if link}}
                 <a target="{{:target}}" class="btn btn-asl btn-asl-outline s-visit-website" href="{{:link}}"
-                    aria-label="Visit {{:title}} website"><i class="icon-globe" aria-hidden="true"></i><span
+                    aria-label="[Website]: {{:title}}"><i class="icon-globe" aria-hidden="true"></i><span
                         class="sl-act-btn-text">[Website]</span></a>
                 {{/if}}
             </div>

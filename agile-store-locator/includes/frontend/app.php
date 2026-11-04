@@ -379,7 +379,9 @@ class App
         wp_register_style($this->AgileStoreLocator.'-maplibre-asl', ASL_URL_PATH . 'public/css/asl-maplibre.css', [$this->AgileStoreLocator.'-maplibre'], $this->version);
         wp_register_script($this->AgileStoreLocator.'-maplibre', ASL_URL_PATH . 'public/js/maplibre-gl.js', [], $this->version, true);
         wp_register_script($this->AgileStoreLocator.'-common-map', ASL_URL_PATH . 'public/js/asl-common-map.js', [], $this->version, true);
-    wp_localize_script($this->AgileStoreLocator.'-common-map', 'ASL_NOMINATIM_CONFIG', ['ajaxUrl' => admin_url('admin-ajax.php')]);
+        wp_localize_script($this->AgileStoreLocator.'-common-map', 'ASL_NOMINATIM_CONFIG', ['ajaxUrl' => admin_url('admin-ajax.php')]);
+        wp_register_script($this->AgileStoreLocator.'-kml', ASL_URL_PATH . 'public/js/asl-kml.js', [$this->AgileStoreLocator.'-common-map'], $this->version, true);
+        wp_localize_script($this->AgileStoreLocator.'-kml', 'ASL_KML_CONFIG', ['assetUrl' => ASL_URL_PATH . 'public/js/vendor/']);
         
         //  New cluster library
         wp_register_script($this->AgileStoreLocator.'-cluster', ASL_URL_PATH . 'public/js/asl_cluster.min.js', ['jquery', $this->AgileStoreLocator.'-lib'], $this->version, true);
@@ -1798,6 +1800,7 @@ class App
         $all_configs['distance_control'] = '1';
         $all_configs['tabs_layout'] = '0';
         $all_configs['category_marker'] = '0';
+        $all_configs['layout'] = '0';
 
         //  Keep the local language vars synced with programmatic changes.
         if (isset($all_configs['lang']) && strlen($all_configs['lang']) <= 13) {
@@ -2158,17 +2161,25 @@ class App
             $all_configs[$config_key] = esc_attr($config_value);
         }
 
-        // KML Files
-        if (isset($atts['kml']) && $atts['kml'] == '1') {
+        // KML is enabled by default for existing installations until explicitly disabled.
+        $map_customize = \AgileStoreLocator\Helper::get_setting('map', 'map_customize');
+        $map_customize = $map_customize ? $map_customize : '[]';
+        $map_customize_data = json_decode($map_customize, true);
+        $kml_enabled = !is_array($map_customize_data)
+            || !array_key_exists('kml_enabled', $map_customize_data)
+            || !empty($map_customize_data['kml_enabled']);
+        $supports_kml = strpos((string) $all_configs['template'], 'list') === false
+            && strtolower((string) $all_configs['map_vendor']) === 'google';
+        $kml_files = ($kml_enabled && $supports_kml) ? \AgileStoreLocator\Helper::get_kml_files() : [];
 
-            //  Get the KML files
-            $kml_files = \AgileStoreLocator\Helper::get_kml_files();
-
-            if ($kml_files && !empty($kml_files)) {
-
-                $all_configs['kml_files'] = $kml_files;
-                //$all_configs['kml_files'] = implode(',', $kml_files);
+        if (!empty($kml_files)) {
+            $all_configs['kml_files'] = $kml_files;
+            $script_handle = $this->AgileStoreLocator.$this->script_name;
+            $scripts = wp_scripts();
+            if (isset($scripts->registered[$script_handle]) && !in_array($this->AgileStoreLocator.'-kml', $scripts->registered[$script_handle]->deps, true)) {
+                $scripts->registered[$script_handle]->deps[] = $this->AgileStoreLocator.'-kml';
             }
+            wp_enqueue_script($this->AgileStoreLocator.'-kml');
         }
 
         //  Filter for the config
@@ -2226,11 +2237,7 @@ class App
         $all_configs['map_layout'] = $this->_map_layout($all_configs['map_layout']);
 
         //Load the map customization
-        $map_customize = \AgileStoreLocator\Helper::get_setting('map', 'map_customize');
-        $map_customize = $map_customize ? $map_customize : '[]';
-
         // Customize Map provides the defaults; explicit shortcode controls keep priority.
-        $map_customize_data = json_decode($map_customize, true);
         if (is_array($map_customize_data) && isset($map_customize_data['map_controls']) && is_array($map_customize_data['map_controls'])) {
             foreach (['cameracontrol', 'zoomcontrol', 'streetviewcontrol', 'fullscreencontrol', 'maptypecontrol'] as $control_key) {
                 if (!array_key_exists($control_key, $atts) && isset($map_customize_data['map_controls'][$control_key])) {
@@ -2563,6 +2570,7 @@ class App
 
         $script_configs = $all_configs;
         $script_configs['free_version'] = '1';
+        $script_configs['layout'] = '0';
         if ($script_configs['template'] === '0-legacy') {
             $script_configs['template_variant'] = '0-legacy';
             $script_configs['template'] = '0';

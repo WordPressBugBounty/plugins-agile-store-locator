@@ -147,6 +147,7 @@ class Setting extends Base
         $data_['distance_control'] = '1';
         $data_['tabs_layout'] = '0';
         $data_['category_marker'] = '0';
+        $data_['layout'] = '0';
 
         //  Config keys
         $keys = array_keys($data_);

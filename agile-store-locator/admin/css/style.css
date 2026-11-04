@@ -8006,6 +8006,69 @@ body .asl-p-cont .asl-wc-setting .select6-container .select6-selection .select6-
   gap: 8px;
 }
 
+.asl-customize-map .asl-kml-enable {
+  align-items: center;
+  color: #344054;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.asl-customize-map .asl-kml-toggle {
+  display: inline-block;
+  height: 22px;
+  position: relative;
+  width: 40px;
+}
+
+.asl-customize-map .asl-kml-toggle input {
+  height: 1px;
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+}
+
+.asl-customize-map .asl-kml-toggle > span {
+  background: #98a2b3;
+  border-radius: 999px;
+  cursor: pointer;
+  inset: 0;
+  position: absolute;
+  transition: background-color 0.15s;
+}
+
+.asl-customize-map .asl-kml-toggle > span:before {
+  background: #fff;
+  border-radius: 50%;
+  content: '';
+  height: 16px;
+  left: 3px;
+  position: absolute;
+  top: 3px;
+  transition: transform 0.15s;
+  width: 16px;
+}
+
+.asl-customize-map .asl-kml-toggle input:checked + span {
+  background: var(--asl-map-primary);
+}
+
+.asl-customize-map .asl-kml-toggle input:checked + span:before {
+  transform: translateX(18px);
+}
+
+.asl-customize-map .asl-kml-toggle input:focus-visible + span {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.asl-customize-map .asl-kml-toggle input:disabled + span {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .asl-customize-map .asl-kml-search {
   position: relative;
   display: block;

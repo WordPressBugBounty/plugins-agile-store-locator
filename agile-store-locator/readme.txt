@@ -6,7 +6,7 @@ Tags: wordpress store locator, store locator wordpress, store finder, where to b
 Requires at least: 3.3.2
 Tested up to: 7.1
 Donate link: https://agilelogix.com/product/agile-store-locator/?utm_source=wordpress-org&utm_medium=plugin&utm_campaign=free-version&utm_content=upgrade-link
-Stable tag: 1.8.9
+Stable tag: 1.8.10
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -430,6 +430,14 @@ Installation of this plugin is pretty easy.
 == Upgrade Notice ==
 
 == Changelog ==
+
+= 1.8.10 =
+* Added browser-based KML and KMZ rendering compatible with current Google Maps versions.
+* Added a Customize Map switch and conditional KML scripts that load only when enabled with uploaded overlays.
+* Removed the KML shortcode requirement and added automatic frontend overlay loading.
+* Removed accordion layout choices and enforced the supported standard list layout.
+* Added customizable labels for featured stores, store status text, and Template 0 action accessibility text.
+* Kept numbered marker labels scoped to store-list items without changing map markers or their configured icon size.
 
 = 1.8.9 =
 * Added a Social Link custom field type with platform selection and automatic field names and icons.
