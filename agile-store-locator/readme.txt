@@ -6,7 +6,7 @@ Tags: wordpress store locator, store locator wordpress, store finder, where to b
 Requires at least: 3.3.2
 Tested up to: 7.1
 Donate link: https://agilelogix.com/product/agile-store-locator/?utm_source=wordpress-org&utm_medium=plugin&utm_campaign=free-version&utm_content=upgrade-link
-Stable tag: 1.8.10
+Stable tag: 1.8.11
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -430,6 +430,15 @@ Installation of this plugin is pretty easy.
 == Upgrade Notice ==
 
 == Changelog ==
+
+= 1.8.11 =
+* Added a drag-and-drop Builder for Template 0 to add, remove, reorder, and customize Store List and InfoBox elements.
+* Added Builder elements for ratings, social icons, custom text, and custom buttons, including guided custom-field creation.
+* Added authenticated live and dummy-data previews with faster draft-based preview reloads and preview-only sample stores.
+* Improved MapLibre GDPR consent handling with a map-scoped opaque overlay, deferred map styles, stable initial rendering, and reliable clustered and unclustered markers after consent.
+* Improved layout compilation, action ordering, hidden-field previews, JSON-cache handling, loading states, and responsive Builder controls.
+* Added discoverable Pro cards and an upgrade prompt for Rating Stars, Social Icons, Custom Text, and Custom Buttons while preserving Free access to standard Template 0 layout editing.
+* Preserved Free edition restrictions for premium templates, premium quick styles, layout proportions, and locked filter controls.
 
 = 1.8.10 =
 * Added browser-based KML and KMZ rendering compatible with current Google Maps versions.

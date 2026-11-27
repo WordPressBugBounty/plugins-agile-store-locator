@@ -16,6 +16,11 @@ $this->overrideColumnConfigs($all_configs, $list_column, $map_column);
 
 list($list_class, $map_class) = $this->createColClasses($list_column, $map_column);
 
+$is_maplibre_gdpr = !empty($maplibre_map_only_gdpr);
+$gdpr_label = $is_maplibre_gdpr
+    ? __('Due to GDPR, we need your consent to load map data from the selected map provider. See our privacy policy for details.', 'asl_locator')
+    : asl_esc_lbl('label_gdpr');
+
 
 
 $geo_btn_icon = ($all_configs['geo_button'] == '1') ? 'icon-direction-outline' : 'icon-search';
@@ -187,12 +192,12 @@ $btn_text = ($all_configs['geo_button'] == '1') ? asl_esc_lbl('current_location'
     class="storelocator-main asl-cont <?php echo esc_attr(\AgileStoreLocator\Helper::quick_style_class('0')); ?> asl-template-0 asl-layout-<?php echo esc_attr($layout_code); ?> asl-bg-<?php echo esc_attr($all_configs['color_scheme'] . $class); ?> asl-text-<?php echo esc_attr($all_configs['font_color_scheme']) ?>">
     <div class="asl-wrapper">
         <div class="<?php echo esc_attr($container_class) ?>">
-            <?php if ($all_configs['gdpr'] == '1'): ?>
+            <?php if ($all_configs['gdpr'] == '1' && empty($maplibre_map_only_gdpr)): ?>
                 <div class="sl-gdpr-cont">
                     <div class="gdpr-ol"></div>
                     <div class="gdpr-ol-bg">
                         <div class="gdpr-box">
-                            <p><?php echo asl_esc_lbl('label_gdpr') ?></p>
+                            <p><?php echo esc_html($gdpr_label); ?></p>
                             <a class="btn btn-asl" id="sl-btn-gdpr"><?php echo asl_esc_lbl('load') ?></a>
                         </div>
                     </div>
@@ -385,7 +390,8 @@ $btn_text = ($all_configs['geo_button'] == '1') ? asl_esc_lbl('current_location'
                                 </div>
                             </div>
                             <div class="<?php echo esc_attr($map_class) ?> asl-map sl-proportion-map">
-                                <div class="map-image">
+                                <div class="map-image"<?php if (!empty($maplibre_map_only_gdpr)): ?> style="position:relative"<?php endif; ?>>
+                                    <?php if (!empty($maplibre_map_only_gdpr)) include ASL_PLUGIN_PATH . 'public/partials/maplibre-gdpr.php'; ?>
                                     <div id="asl-map-canv" class="asl-map-canv"></div>
                                     <?php include ASL_PLUGIN_PATH . 'public/partials/_agile_modal.php'; ?>
                                 </div>

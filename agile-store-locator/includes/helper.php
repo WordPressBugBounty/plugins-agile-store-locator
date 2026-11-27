@@ -2291,6 +2291,16 @@ class Helper {
         $content = file_get_contents($file_path);
       }
 
+      // The Builder embeds its own saved-layout bookkeeping (field order, plus
+      // a copy of the original source for recovery) as an HTML comment so it
+      // survives being stored as the template's own content — see
+      // admin/js/ui-native-template.js's compile(). Admin-side reads still
+      // get it (load_custom_template, used by both the Builder and the
+      // Settings page's Template Editor), but this is the one path real
+      // visitors' pages render from, and it has nothing to do with there —
+      // left in, it would duplicate that comment into every rendered store.
+      $content = preg_replace('/<!--ASL-UI-STRUCTURE-0:[\s\S]*?-->/', '', $content);
+
       // Add marker labels to every store-list template from one shared point.
       // Ignore commented examples and preserve templates that already position the label themselves.
       if ($tmpl_type === 'list' && (string) $template_id !== '5') {

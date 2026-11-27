@@ -272,6 +272,7 @@ class Request {
 		}
 
 		$query_params = [$lang];
+		$visibility = \AgileStoreLocator\Model\Store::public_visibility_clause('s');
 
 		$query   = "SELECT s.`id`, `title`, {$branch_field} `description`, `street`,  `city`,  `state`, `postal_code`, {$country_field} `lat`,`lng`,`phone`,  `fax`,`email`,`website`,`logo_id`,{$ASL_PREFIX}storelogos.`path`,`marker_id`,`description_2`,`open_hours`, `ordr`, `custom`,`slug`,$ddl_fields_str,
 					group_concat(DISTINCT category_id) as categories FROM {$ASL_PREFIX}stores as s 
@@ -279,7 +280,7 @@ class Request {
 					LEFT JOIN {$ASL_PREFIX}storelogos ON logo_id = {$ASL_PREFIX}storelogos.id
 					LEFT JOIN {$ASL_PREFIX}stores_categories ON s.`id` = {$ASL_PREFIX}stores_categories.store_id
 					$join_sql
-					WHERE (s.`pending` IS NULL OR s.`pending` = '') AND s.`lang` = %s AND (is_disabled is NULL OR is_disabled = 0) AND (`lat` != '' AND `lng` != '') {$bound} {$clause}";
+					WHERE {$visibility} AND s.`lang` = %s AND (`lat` != '' AND `lng` != '') {$bound} {$clause}";
 
 		///	Address Filter Clause
 		foreach ($address_filter as $addr_attr => $addr_value) {
@@ -312,7 +313,32 @@ class Request {
 		$query  = apply_filters( 'asl_filter_stores_query_full', $query);		
 
 
-		$all_results = $wpdb->get_results($query);
+		//	Only the authenticated UI Customizer (Builder) preview request
+		//	skips Manage Stores and shows the bundled sample stores instead.
+		//	Real visitors always see Manage Stores data.
+		if (\AgileStoreLocator\Model\Preview::is_dummy()) {
+
+			//	The sample logo ships inside the plugin (admin/images/), not
+			//	under uploads/Logo/ where every real store logo lives and
+			//	where the template's {{:URL}}Logo/{{:path}} always looks —
+			//	mirror it there once so it resolves the same way a real one would.
+			$sample_logo_dest = ASL_UPLOAD_DIR . 'Logo/preview-store.png';
+
+			if (!file_exists($sample_logo_dest)) {
+
+				wp_mkdir_p(dirname($sample_logo_dest));
+				@copy(ASL_PLUGIN_PATH . 'admin/images/preview-store.png', $sample_logo_dest);
+			}
+
+			$all_results = array_map(function($sample) {
+				$sample->custom       = null;
+				$sample->country_code = '';
+				return $sample;
+			}, \AgileStoreLocator\Model\Preview::stores());
+		}
+		else {
+			$all_results = $wpdb->get_results($query);
+		}
 
 		$debug_error = false;
 

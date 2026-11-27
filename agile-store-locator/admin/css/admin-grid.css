@@ -1773,6 +1773,39 @@ body .asl-p-cont.asl-import-export-page .asl-import-stores-box .input-group {
   padding: 18px 20px 20px;
 }
 
+.asl-admin-tabs-page.asl-grid-settings .asl-store-form-defaults .form-group {
+  max-width: 520px;
+}
+
+.asl-admin-tabs-page.asl-grid-settings .asl-store-form-default-hours__row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(140px, 1fr) minmax(120px, 1fr) minmax(120px, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.asl-admin-tabs-page.asl-grid-settings .asl-store-form-default-hours__row:last-child {
+  border-bottom: 0;
+}
+
+.asl-admin-tabs-page.asl-grid-settings .asl-store-form-default-hours__row strong {
+  color: #344054;
+  font-size: 12px;
+}
+
+.asl-admin-tabs-page.asl-grid-settings .asl-store-form-default-hours__row .form-control {
+  min-height: 36px;
+  font-size: 12px;
+}
+
+@media (max-width: 767px) {
+  .asl-admin-tabs-page.asl-grid-settings .asl-store-form-default-hours__row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .asl-admin-tabs-page.asl-grid-settings .asl-store-form-bulk__options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

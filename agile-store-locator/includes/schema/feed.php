@@ -121,6 +121,7 @@ class Feed {
 
     // ddl_fields in the query
     $ddl_fields_str = \AgileStoreLocator\Model\Attribute::sql_query_fields();
+    $visibility = \AgileStoreLocator\Model\Store::public_visibility_clause('s');
 
 
     $query   = "SELECT s.`id`, `title`,  `description`, `street`,  `city`,  `state`, `postal_code`, `lat`,`lng`,`phone`,  `fax`,`email`,`website`,`logo_id`,{$ASL_PREFIX}storelogos.`path`,`marker_id`,`description_2`,`open_hours`, `ordr`,$ddl_fields_str, `custom`,`slug`,
@@ -128,7 +129,7 @@ class Feed {
           LEFT JOIN {$ASL_PREFIX}storelogos ON logo_id = {$ASL_PREFIX}storelogos.id
           LEFT JOIN {$ASL_PREFIX}stores_categories ON s.`id` = {$ASL_PREFIX}stores_categories.store_id
           
-          WHERE (is_disabled is NULL || is_disabled = 0) AND (`lat` != '' AND `lng` != '') 
+          WHERE {$visibility} AND (`lat` != '' AND `lng` != '')
           GROUP BY s.`id` ORDER BY `title` ";
 
     $query .= " LIMIT 10000";

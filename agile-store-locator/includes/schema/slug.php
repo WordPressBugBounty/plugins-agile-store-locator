@@ -132,6 +132,10 @@ class Slug {
 			return $url;
 		}
 
+    if (!\AgileStoreLocator\Model\Store::get_store_id_via_slug()) {
+      return $url;
+    }
+
     $store_uri = trim($store_uri, '/');
 
     if($store_uri === '') {

@@ -1,4 +1,185 @@
 /* Shared ASweetAlert2 6.x presentation for Agile Store Locator admin pages. */
+
+/* Base library layout (fixed + flex-centered container, base modal box
+   model) — normally comes from admin/css/style.css, but the UI Customizer
+   page doesn't enqueue that file, so without this the container falls back
+   to static/block and the dialog ends up stuck at the bottom of <body>
+   instead of centered in the viewport. */
+.aswal2-container,
+body.aswal2-iosfix {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+body.aswal2-in {
+  overflow-y: hidden;
+}
+.aswal2-container {
+  display: flex;
+  align-items: center;
+  top: 0;
+  bottom: 0;
+  z-index: 1060;
+}
+.aswal2-container:not(.aswal2-in) {
+  pointer-events: none;
+}
+.aswal2-container.aswal2-fade {
+  transition: background-color .1s;
+}
+.aswal2-container.aswal2-in {
+  background-color: rgba(0, 0, 0, .4);
+}
+.aswal2-modal {
+  box-sizing: border-box;
+  text-align: center;
+  margin: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: none;
+  position: relative;
+}
+.aswal2-modal:focus {
+  outline: 0;
+}
+.aswal2-modal.aswal2-loading {
+  overflow-y: hidden;
+}
+
+/* Base icon shape (the circle, the warning/question glyph sizing, and the
+   CSS-constructed error X / success checkmark) — also only in style.css,
+   so without it the icon rendered as a flat square instead of a circle. */
+.aswal2-icon {
+  width: 80px;
+  height: 80px;
+  border: 4px solid transparent;
+  border-radius: 50%;
+  margin: 20px auto 30px;
+  padding: 0;
+  position: relative;
+  box-sizing: content-box;
+  cursor: default;
+  user-select: none;
+}
+.aswal2-icon.aswal2-info,
+.aswal2-icon.aswal2-question,
+.aswal2-icon.aswal2-warning {
+  font-size: 60px;
+  line-height: 80px;
+  text-align: center;
+}
+.aswal2-icon.aswal2-error .x-mark {
+  position: relative;
+  display: block;
+}
+.aswal2-icon.aswal2-error .line {
+  position: absolute;
+  height: 5px;
+  width: 47px;
+  background-color: #f27474;
+  display: block;
+  top: 37px;
+  border-radius: 2px;
+}
+.aswal2-icon.aswal2-error .line.left {
+  transform: rotate(45deg);
+  left: 17px;
+}
+.aswal2-icon.aswal2-error .line.right {
+  transform: rotate(-45deg);
+  right: 16px;
+}
+.aswal2-icon.aswal2-success::after,
+.aswal2-icon.aswal2-success::before {
+  content: '';
+  position: absolute;
+  width: 60px;
+  height: 120px;
+  background: #fff;
+}
+.aswal2-icon.aswal2-success::before {
+  border-radius: 120px 0 0 120px;
+  top: -7px;
+  left: -33px;
+  transform: rotate(-45deg);
+  transform-origin: 60px 60px;
+}
+.aswal2-icon.aswal2-success::after {
+  border-radius: 0 120px 120px 0;
+  top: -11px;
+  left: 30px;
+  transform: rotate(-45deg);
+  transform-origin: 0 60px;
+}
+.aswal2-icon.aswal2-success .placeholder {
+  width: 80px;
+  height: 80px;
+  border: 4px solid rgba(165, 220, 134, .2);
+  border-radius: 50%;
+  box-sizing: content-box;
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  z-index: 2;
+}
+.aswal2-icon.aswal2-success .fix {
+  width: 7px;
+  height: 90px;
+  background-color: #fff;
+  position: absolute;
+  left: 28px;
+  top: 8px;
+  z-index: 1;
+  transform: rotate(-45deg);
+}
+.aswal2-icon.aswal2-success .line {
+  height: 5px;
+  background-color: #a5dc86;
+  display: block;
+  border-radius: 2px;
+  position: absolute;
+  z-index: 2;
+}
+.aswal2-icon.aswal2-success .line.tip {
+  width: 25px;
+  left: 14px;
+  top: 46px;
+  transform: rotate(45deg);
+}
+.aswal2-icon.aswal2-success .line.long {
+  width: 47px;
+  right: 8px;
+  top: 38px;
+  transform: rotate(-45deg);
+}
+
+/* Show/hide animations — the JS waits for the `animationend` event to
+   actually remove the dialog from the DOM, so without these keyframes
+   (only defined in style.css) clicking Cancel/Close never finishes closing
+   it: the click handler runs, but the modal is left stuck on screen. */
+@keyframes showSweetAlert {
+  0% { transform: scale(.7); }
+  45% { transform: scale(1.05); }
+  80% { transform: scale(.95); }
+  100% { transform: scale(1); }
+}
+@keyframes hideSweetAlert {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(.5); opacity: 0; }
+}
+.aswal2-show {
+  animation: showSweetAlert .3s;
+}
+.aswal2-show.aswal2-noanimation {
+  animation: none;
+}
+.aswal2-hide {
+  animation: hideSweetAlert .15s forwards;
+}
+.aswal2-hide.aswal2-noanimation {
+  animation: none;
+}
+
 .aswal2-container {
   padding: 18px;
   background: transparent !important;
@@ -25,6 +206,7 @@
 
 .aswal2-modal:not(.asl-license-modal) .aswal2-close {
   display: block !important;
+  position: absolute;
   top: 22px;
   right: 22px;
   width: 34px;
@@ -32,6 +214,7 @@
   color: transparent;
   font-size: 0;
   opacity: 1;
+  cursor: pointer;
 }
 
 .aswal2-modal:not(.asl-license-modal) .aswal2-close::before,
@@ -82,9 +265,9 @@
 }
 
 .aswal2-modal:not(.asl-license-modal) .aswal2-icon.aswal2-success {
+  border-width: 6px;
   border-color: #22a968;
   background: #fff;
-  box-shadow: 0 0 0 12px rgba(34, 169, 104, .09);
 }
 
 .aswal2-modal:not(.asl-license-modal) .aswal2-icon.aswal2-success .line {
@@ -92,6 +275,7 @@
 }
 
 .aswal2-modal:not(.asl-license-modal) .aswal2-icon.aswal2-success .placeholder {
+  border-width: 6px;
   border-color: rgba(34, 169, 104, .2);
 }
 
@@ -214,6 +398,17 @@
   transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
 }
 
+/* Fields used directly in the modal body (not inside .asl-attr-modal-fields,
+   which handles its own spacing via `gap`) need their own top margin — the
+   base library's 20px auto got zeroed out above for the attr-fields grid
+   case, so a field sitting right under the title with no body text would
+   otherwise touch it. */
+.aswal2-modal:not(.asl-license-modal) .aswal2-content:empty + .aswal2-input,
+.aswal2-modal:not(.asl-license-modal) .aswal2-content:empty + .aswal2-select,
+.aswal2-modal:not(.asl-license-modal) .aswal2-content:empty + .aswal2-textarea {
+  margin-top: 24px !important;
+}
+
 .aswal2-modal:not(.asl-license-modal) .aswal2-input:focus,
 .aswal2-modal:not(.asl-license-modal) .aswal2-select:focus,
 .aswal2-modal:not(.asl-license-modal) .aswal2-textarea:focus,
@@ -256,9 +451,31 @@
 }
 
 .aswal2-modal:not(.asl-license-modal) .aswal2-validationerror {
+  display: none;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  overflow: hidden;
   border-radius: 8px;
   color: #a51d2a;
   background: #fff1f2;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.aswal2-modal:not(.asl-license-modal) .aswal2-validationerror::before {
+  content: '!';
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background-color: #dc3545;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
 }
 
 @media (max-width: 600px) {

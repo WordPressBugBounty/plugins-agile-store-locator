@@ -1,7 +1,26 @@
 :root { --asl-primary:#0d6efd; --asl-primary-hover:#0b5ed7; --asl-success:#16a34a; --asl-success-hover:#138a3f; --asl-danger:#dc3545; --asl-danger-hover:#bb2d3b; --asl-blue:var(--asl-primary); --asl-border:#dbe4ef; --asl-text:#15233d; --asl-muted:#637491; }
+/* Template 0 visual structure editor; the existing locator remains the preview. */
+.asl-structure-inspector{grid-column:3;width:245px;background:#fff;border:1px solid var(--asl-border);border-radius:8px;padding:18px;overflow:auto;font-size:12px}
+.asl-structure-inspector h3{margin:0 0 18px}.asl-structure-inspector h4{padding:10px;background:#edf4ff;border-radius:5px}
+.asl-structure-inspector label,.asl-structure-section{display:flex;flex-direction:column;gap:7px;margin-bottom:15px;font-size:12px}
+.asl-structure-inspector input:not([type=checkbox]):not([type=radio]),.asl-structure-inspector select,.asl-structure-inspector textarea,.asl-structure-section select,[data-add-field]{width:100%;max-width:100%;border:1px solid #d4deeb;border-radius:5px;min-height:34px}
+.asl-structure-inspector .asl-structure-check{flex-direction:row;justify-content:space-between;align-items:center}.asl-structure-spacing{display:flex;gap:10px}.asl-structure-spacing label{width:50%}
+.asl-structure-inspector p,#asl-pane-customizer p{font-size:11px;line-height:1.6;color:var(--asl-muted)}
+[data-remove-field]{background:none;border:0;color:#bf2331;padding:8px 0;cursor:pointer}
+#asl-pane-customizer [data-structure-rows]{padding:0;margin:12px 0;list-style:none}
+.asl-structure-group{font-size:10px;text-transform:uppercase;color:#637491;margin:15px 0 6px;font-weight:600}
+.asl-structure-row{display:flex;align-items:center;gap:2px;border:1px solid #dbe4ef;border-radius:5px;background:#fff;min-height:39px;margin-bottom:6px}
+.asl-structure-row.is-selected{border-color:#0866ff;background:#edf4ff}.asl-structure-grip{padding:8px 3px;cursor:grab;font-size:18px}
+.asl-structure-row button{border:0;background:none;padding:5px 2px;color:var(--asl-text);cursor:pointer;font-size:11px}
+.asl-structure-row [data-select]{display:flex;align-items:center;gap:5px;flex:1;text-align:left;min-width:0}.asl-structure-row .dashicons{font-size:15px;width:15px;height:15px}
+.asl-structure-row [data-toggle]{padding-right:7px}.asl-structure-row [aria-pressed=false]{opacity:.45}
+.asl-structure-footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#asl-pane-customizer [data-open-info]{font-size:11px;margin-top:12px;padding:0 8px;min-height:34px}
+.asl-customizer__workspace.is-structure-open{grid-template-columns:72px minmax(0,1fr) 245px}
+@media(max-width:1250px){.asl-customizer__workspace.is-structure-open{grid-template-columns:72px minmax(0,1fr)}.is-structure-open .asl-structure-inspector{position:absolute;right:0;top:60px;bottom:0;z-index:4;width:230px;box-shadow:-6px 0 20px #203c6510}.is-structure-open .asl-preview-panel{padding-right:240px}}
+@media(max-width:800px){.is-structure-open .asl-structure-inspector{width:210px}.is-structure-open .asl-preview-panel{padding-right:8px}.asl-customizer__workspace.is-structure-open{grid-template-columns:58px minmax(0,1fr)}}
 #wpcontent { padding-left:0; } #wpbody-content { padding-bottom:0; } #wpfooter { display:none; } .notice:not(.asl-customizer__notice) { margin-left:24px; }
 .asl-customizer { display:flex;flex-direction:column;height:calc(100vh - 50px);margin:18px 18px 0; color:var(--asl-text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; --preview-primary:#0b6ff4; --preview-header-bg:#f7f7f7; --preview-header-color:#32373c; --preview-search-text:#555d66; --preview-search-button-text:#fff; --preview-search-button-bg:#0b6ff4; --preview-action-text:#fff; --preview-action-bg:#0b6ff4; --preview-text:#555d66; --preview-list-bg:#fff; --preview-list-title:#32373c; --preview-list-subtitle:#6a6a6a; --preview-highlighted:#f7f7f7; }
-.asl-customizer * { box-sizing:border-box; } .asl-customizer button,.asl-customizer select,.asl-customizer input { font:inherit; }
+.asl-customizer * { box-sizing:border-box; }
 .wp-core-ui .asl-customizer select:hover { color:var(--asl-text); border-color:var(--asl-primary); }
 .asl-customizer__header { min-height:76px; padding:14px 28px; border-radius:12px 12px 0 0; background:linear-gradient(115deg,#0879ed,#0863d8); color:#fff; display:flex; align-items:center; gap:20px; }
 .asl-customizer__header-copy{min-width:0}.asl-customizer__header h1{margin:0 0 3px;color:#fff;font-size:22px;font-weight:750;line-height:1.2}.asl-customizer__header p{margin:0;color:#fffffff0;font-size:13px}.asl-customizer__header-actions{margin-left:auto}.asl-customizer__header a{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #ffffff8c;border-radius:7px;color:#fff;text-decoration:none;font-size:12px;font-weight:650}.asl-customizer__header a:hover,.asl-customizer__header a:focus{color:#fff;background:#ffffff1a;border-color:#fff}
@@ -11,6 +30,7 @@
 .asl-template-select select optgroup{font-weight:700;color:#344054}.asl-template-select select option:disabled{color:#7c3aed}.asl-template-pro-hint{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #ddd0fb;border-radius:999px;background:#faf7ff;color:#6d28d9;text-decoration:none;font-size:10px;font-weight:650;white-space:nowrap}.asl-template-pro-hint .dashicons{width:13px;height:13px;font-size:13px}.asl-template-pro-hint:hover,.asl-template-pro-hint:focus{border-color:#a78bfa;background:#f5efff;color:#5b21b6;box-shadow:none}
 .asl-button { min-height:42px; padding:0 22px; border-radius:6px; border:1px solid transparent; display:inline-flex; align-items:center; gap:8px; justify-content:center; cursor:pointer; font-weight:600; background:#fff; }
 .asl-button--outline { color:var(--asl-primary); border-color:var(--asl-primary); }.asl-button--outline:not(:disabled):hover { color:#fff; background:var(--asl-primary); }.asl-button--save { min-width:156px; padding:0 26px; color:#fff; border-color:var(--asl-success); background:var(--asl-success); }.asl-button--save:not(:disabled):hover,.asl-button--save:not(:disabled):focus { border-color:var(--asl-success-hover); background:var(--asl-success-hover); }.asl-button--save:focus-visible { outline:2px solid var(--asl-success); outline-offset:2px; }.asl-button--save .dashicons { width:18px; height:18px; font-size:18px; }.asl-button--reset { margin-left:auto; color:var(--asl-danger); border-color:var(--asl-danger); }.asl-button--reset:not(:disabled):hover { color:#fff; background:var(--asl-danger); }
+.is-builder-active .asl-preview-data-control{display:flex;order:1;margin-left:auto}.is-builder-active #btn-asl-builder-save{order:2;margin-left:0}.is-builder-active #btn-asl-builder-reset{order:3;margin-left:0}
 .asl-button { box-shadow:none; transition:background .18s ease,border-color .18s ease,color .18s ease; }.asl-button:disabled { opacity:.55; cursor:not-allowed; }.asl-button .spinner { float:none; margin:0; }
 .asl-customizer__notice { margin:12px 0; padding:12px 16px; border-radius:6px; border:1px solid #a8dfc8; background:#effbf6; color:#176b4b; }.asl-customizer__notice.is-error { border-color:#ffc2c2; background:#fff3f3; color:#a52222; }.asl-customizer__notice.is-info{border-color:#d8c5ff;background:#f7f2ff;color:#5b21b6}
 .asl-customizer [hidden]{display:none!important}
@@ -48,7 +68,11 @@
 .is-panel-open .asl-preview-panel{padding-left:360px}
 .asl-preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:9px;box-shadow:0 2px 8px #203c6508}
 .asl-device-tabs{display:flex;gap:3px;padding:3px;background:#f1f5f9;border-radius:7px}.asl-device-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 13px;border:1px solid transparent;background:transparent;color:#52627a;border-radius:5px;box-shadow:none;cursor:pointer;font-size:12px;font-weight:500;transition:background .15s,border-color .15s,box-shadow .15s,color .15s}.asl-device-tabs button:hover{background:#f8fafc;color:#1f4f8f}.asl-device-tabs button.is-active{background:#fff;border-color:#d9e3f0;color:#0866ff;box-shadow:0 1px 3px #203c6518}.asl-device-tabs .dashicons{width:16px;height:16px;font-size:16px}.asl-live-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #ccebd8;border-radius:999px;background:#f0fdf4;color:#397052;font-size:11px;font-weight:500;white-space:nowrap}.asl-live-badge i{display:block;width:7px;height:7px;margin:0;background:#16a34a;border-radius:50%;box-shadow:0 0 0 3px #dcfce7}
-.asl-preview-stage{display:flex;justify-content:center;align-items:flex-start;flex:1;min-height:0;overflow:auto;padding:0 2px 8px}
+.asl-preview-stage{position:relative;display:flex;justify-content:center;align-items:flex-start;flex:1;min-height:0;overflow:auto;padding:0 2px 8px}
+.asl-preview-loading{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#ffffffb3;border-radius:9px;pointer-events:none;opacity:0;transition:opacity .15s}
+.asl-preview-loading.is-active{opacity:1}
+.asl-preview-spinner{width:34px;height:34px;border:3px solid var(--asl-border);border-top-color:var(--asl-primary);border-radius:50%;animation:asl-preview-spin .7s linear infinite}
+@keyframes asl-preview-spin{to{transform:rotate(360deg)}}
 #asl-live-preview{display:block;background:#fff;border:1px solid #dce3ed;border-radius:9px;box-shadow:0 8px 30px #203c6510;width:100%;height:100%;min-height:0;flex-shrink:0}
 .asl-preview-stage[data-device=tablet] #asl-live-preview{width:768px;border:8px solid #1e293b;border-radius:20px;height:660px}
 .asl-preview-stage[data-device=mobile] #asl-live-preview{width:390px;border:9px solid #18212f;border-radius:36px;height:720px;box-shadow:0 12px 30px #203c6526}
@@ -231,3 +255,280 @@
 .asl-quick-styles[data-asl-style-template="template-0"] .asl-style-modern em{background:#e1eafb}
 
 .asl-distance-style-preview .asl-distance-slider-icon{position:relative;display:block;width:20px;height:12px}.asl-distance-slider-icon:before{content:'';position:absolute;left:0;right:0;top:5px;height:2px;border-radius:2px;background:#647a9d}.asl-distance-slider-icon b{position:absolute;left:7px;top:2px;width:8px;height:8px;border:2px solid #647a9d;border-radius:50%;background:#fbfcfe}
+/* Builder: four proportional cards, matching the visual editor reference. */
+.asl-builder-elements{background:linear-gradient(145deg,#fff,#f7f9fe);border:1px solid #dce4f0;border-radius:8px;overflow:auto;min-height:0;padding:0 12px 14px}
+.asl-builder-elements h3{margin:0 -12px;padding:17px 14px 3px;font-size:14px;color:#13213b}.asl-builder-elements p{margin:0 -12px;padding:0 14px 15px;color:#61708a;font-size:11px;line-height:1.4;border-bottom:1px solid #e9eef7}
+.asl-builder-elements h4{font-size:12px;margin:0 -12px 7px;padding:8px 14px;background:#eef3fc;color:#26364e}.asl-builder-elements h4:not(:first-of-type){margin-top:15px}
+.asl-builder-elements button{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:6px 8px;margin:0 0 6px;background:#fff;border:1px solid #dce4f0;border-radius:5px;color:#1b2940;text-align:left;font-size:12px;cursor:grab;white-space:nowrap}
+.asl-builder-elements button:hover{background:#edf4ff;border-color:#7baaff}.asl-builder-elements .dashicons{width:17px;height:17px;font-size:17px;color:#1670ff}.asl-palette-grip{color:#637491;font-size:16px}.asl-palette-added{display:none}
+.asl-builder-elements button[data-unsupported]{cursor:not-allowed;opacity:.45;background:#f5f6f8}.asl-builder-elements button[data-unsupported]:hover{background:#f5f6f8;border-color:#dce4f0}
+.asl-customizer__workspace.is-structure-open{grid-template-columns:72px minmax(0,.8fr) minmax(0,.95fr) minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 46px;gap:10px;overflow:hidden;background:#f8faff;padding:0}
+/* Template 6 and Template List render their card horizontally, and need real
+   width to show that layout instead of its stacked mobile fallback — give
+   the Preview column the room for it (taken from the other three columns),
+   only while editing one of those two templates, and only once there's
+   enough overall width to spare; below that this is dropped entirely and
+   the normal narrower columns above (or the fixed ones below, at 850px)
+   apply as usual. */
+/* Floors on the three narrow columns, so they never get so thin that a
+   field's label truncates down to a single letter — the fr share only
+   grows them past this once there's actually room to spare. */
+@media(min-width:900px){.asl-customizer__workspace.is-structure-open.asl-wide-preview{grid-template-columns:72px minmax(100px,.55fr) minmax(210px,.55fr) minmax(0,3.3fr) minmax(170px,.45fr)}}
+/* Same floors, but when the Add Elements column is also collapsed down to
+   its 54px icon strip (a separate, independently-toggled state) — that
+   collapsed-state rule is its own unconditional 3-class selector, so this
+   one needs a 4th class to reliably out-specificity it rather than relying
+   on source order. */
+@media(min-width:900px){.asl-customizer__workspace.is-structure-open.is-elements-collapsed.asl-wide-preview{grid-template-columns:72px 54px minmax(250px,290px) minmax(0,1fr) minmax(260px,300px)}}
+/* Add Elements and the Inspector (field settings) never need to both be
+   open at once — Add Elements open means you're browsing/adding fields,
+   not editing one. Closing the Inspector's column (down to 0) when Add
+   Elements is expanded (":not(.is-elements-collapsed)") hands that width
+   back to the others instead of leaving it sat there empty. */
+.asl-customizer__workspace.is-structure-open:not(.is-elements-collapsed) .asl-structure-inspector{display:none}
+.asl-customizer__workspace.is-structure-open:not(.is-elements-collapsed){grid-template-columns:72px minmax(220px,260px) minmax(250px,290px) minmax(0,1fr) 0}
+@media(min-width:900px){.asl-customizer__workspace.is-structure-open.asl-wide-preview:not(.is-elements-collapsed){grid-template-columns:72px minmax(220px,260px) minmax(250px,290px) minmax(0,1fr) 0}}
+.is-structure-open .asl-customizer-rail{grid-column:1;grid-row:1 / 3}
+.is-structure-open .asl-builder-elements{grid-column:2;grid-row:1;min-width:0}
+.is-structure-open .asl-customizer__editor{position:static;grid-column:3;grid-row:1;width:auto;max-width:none;transform:none;visibility:visible;transition:none;box-shadow:none;min-height:0;min-width:0;background:linear-gradient(145deg,#fff,#f7f9fe);border-color:#dce4f0}
+.is-structure-open .asl-editor-heading,.is-structure-open .asl-customizer__help{display:none}.is-structure-open #frm-asl-ui-customizer{padding:0 12px 12px}
+.is-structure-open #asl-pane-customizer>h3{font-size:14px;margin:0 -12px 14px;padding:17px 14px;height:55px;border-bottom:1px solid #e9eef7}
+.is-structure-open #asl-pane-customizer>h3+p{display:none}.is-structure-open #asl-pane-customizer>p:last-child{display:none}
+.is-structure-open [data-structure-rows]{margin:0!important;padding:0!important}.is-structure-open .asl-structure-group[data-group=content]{display:none}
+.is-structure-open .asl-structure-group[data-group=actions]{background:#efe8ff;border:1px solid #e3d6fa;border-radius:5px;margin:12px 0 5px;padding:9px;color:#463168;font-size:12px;text-transform:none}
+.is-structure-open .asl-structure-row{height:35px;min-height:35px;gap:6px;margin-bottom:7px;background:#fff;border:1px solid #dce4f0;border-radius:5px;padding:0 6px}
+.is-structure-open .asl-structure-row.is-selected{background:#ecf3ff;border-color:#74a5ff}.is-structure-open .asl-structure-row [data-select]{gap:9px;font-size:12px;padding:4px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.is-structure-open .asl-structure-row .dashicons{font-size:17px;width:17px;height:17px;flex-shrink:0}.is-structure-open .asl-structure-grip{font-size:17px;padding:0;color:#62708a;flex-shrink:0}
+.is-structure-open .asl-structure-row [data-move],.is-structure-open .asl-structure-row [data-toggle]{display:none}.is-structure-open .is-image-slot .asl-structure-grip{display:none}.is-structure-open [data-remove-index]{color:#fa4053;margin-left:auto}
+.asl-builder-drop{border:1px dashed #7baaff;border-radius:6px;margin:12px 0;padding:15px 8px;background:#edf4ff;color:#1768ec;text-align:center;font-size:12px}
+.asl-structure-footer{gap:8px}.asl-structure-footer .asl-button{min-width:0;margin-left:0;font-size:11px;padding:0 12px;min-height:33px;gap:6px}.asl-structure-footer .asl-button svg{width:14px;height:14px;flex-basis:14px}
+.is-structure-open .asl-preview-panel{grid-column:4;grid-row:1;min-width:0;padding:0;background:#fff;border:1px solid #dce4f0;border-radius:8px;overflow:hidden}
+.is-structure-open .asl-preview-toolbar{padding:16px 13px;height:55px;min-height:55px;border:0;border-bottom:1px solid #e9eef7;border-radius:0;margin:0;background:linear-gradient(100deg,#fff,#f1f5ff);box-shadow:none}
+.is-structure-open .asl-preview-toolbar .asl-device-tabs,.is-structure-open .asl-preview-toolbar .asl-live-badge{display:none}.asl-builder-preview-heading{font-size:13px;color:#13213b}
+.is-structure-open .asl-preview-stage{padding:0;min-height:0;overflow:hidden}.is-structure-open #asl-live-preview{position:absolute;visibility:hidden;pointer-events:none;width:800px;height:700px;z-index:-1}
+#asl-builder-preview{display:block;width:100%;height:100%;min-height:0;border:0;background:#fff;flex-shrink:0}.is-structure-open .asl-preview-stage #asl-builder-preview{width:100%;height:100%;border:0;border-radius:0}
+.is-structure-open .asl-structure-inspector{position:static;grid-column:5;grid-row:1;width:auto;min-width:0;padding:0 14px 16px;border:1px solid #dce4f0;border-radius:8px;background:linear-gradient(145deg,#fff,#f7f9fe);box-shadow:none;overflow:auto;font-size:12px}
+.is-structure-open .asl-structure-inspector>h3{display:none}.is-structure-open .asl-structure-inspector>h4:first-of-type{height:55px;display:flex;align-items:center;gap:9px;margin:0 -14px 17px;padding:14px;font-size:14px;color:#13213b;background:linear-gradient(100deg,#fff,#f1f5ff);border-bottom:1px solid #e9eef7;border-radius:0}
+.is-structure-open .asl-structure-inspector label{font-size:12px;gap:7px;margin-bottom:16px}.is-structure-open .asl-structure-inspector input:not([type=checkbox]):not([type=radio]),.is-structure-open .asl-structure-inspector select{height:34px;background:#fff;border-color:#d8e1ee;border-radius:5px;font-size:12px}
+.asl-builder-layout-control{flex-direction:row;align-items:center;gap:10px;margin:0 0 0 20px;font-weight:600;white-space:nowrap}.asl-builder-layout-control select{width:auto;min-width:0;min-height:36px;font-weight:400}
+.asl-builder-guide{grid-column:2 / 6;grid-row:2;display:flex;align-items:center;gap:20px;min-width:0;padding:10px 15px;border:1px solid #dce4f0;border-radius:7px;background:#eef3fc;color:#53637d;font-size:11px}.asl-builder-guide strong{color:#1768ec;white-space:nowrap}
+.asl-inspector-align{display:flex;gap:0;border:1px solid #d8e1ee;border-radius:6px;overflow:hidden;margin-bottom:18px}.asl-inspector-align button{flex:1;padding:7px;border:0;background:#fff;color:#46536d;cursor:pointer}.asl-inspector-align button[aria-pressed=true]{background:#e2edff;color:#0966ff}
+.asl-inspector-radio{display:flex;align-items:center;gap:7px;margin-bottom:9px!important;font-weight:400}.asl-inspector-section{border-bottom:1px solid #e3eaf4;padding-bottom:16px;margin-bottom:16px}.asl-inspector-section>strong{display:block;margin-bottom:10px;font-size:12px}.asl-inspector-color{display:flex;gap:8px}.asl-inspector-color input[type=color]{width:30px!important;min-width:30px;padding:2px!important}.asl-inspector-color input[type=text]{min-width:0;flex:1}
+.asl-inspector-advanced{margin-top:20px;border:1px solid #dce4f0;border-radius:6px;padding:12px;background:#f4f7fc}.asl-inspector-advanced summary{font-weight:600;cursor:pointer}.asl-inspector-advanced[open] summary{margin-bottom:14px}
+@media(max-width:1200px){.asl-customizer__workspace.is-structure-open{grid-template-columns:72px minmax(0,.8fr) minmax(0,.95fr) minmax(0,1.4fr) minmax(0,1fr);gap:7px}.is-structure-open .asl-builder-elements,.is-structure-open #frm-asl-ui-customizer{padding-left:8px;padding-right:8px}.is-structure-open .asl-structure-inspector{padding-left:10px;padding-right:10px}.asl-builder-elements button,.is-structure-open .asl-structure-row [data-select]{font-size:10px;gap:4px}.asl-builder-elements h3,.is-structure-open #asl-pane-customizer>h3{font-size:12px}.asl-builder-guide{gap:12px;font-size:10px}.is-structure-open .asl-structure-row{gap:3px;padding:0 4px}}
+@media(max-width:850px){.asl-customizer__workspace.is-structure-open{grid-template-columns:72px 130px 160px 240px 180px;overflow-x:auto}.asl-builder-guide{white-space:nowrap}.asl-builder-layout-control{margin-left:0}}
+/* Keep panel content within its column at the embedded browser width. */
+.is-structure-open .asl-builder-elements,.is-structure-open .asl-customizer__editor,.is-structure-open .asl-structure-inspector{overflow-x:hidden}
+.is-structure-open .asl-inspector-radio{flex-direction:row!important;justify-content:flex-start!important;gap:7px!important;margin-bottom:9px!important;line-height:1.5}
+.is-structure-open .asl-inspector-radio input[type=radio]{appearance:auto;width:15px;height:15px;min-width:15px;min-height:15px;padding:0;margin:0;flex:0 0 15px;border-radius:50%;box-shadow:none}
+.is-structure-open .asl-inspector-section{padding-bottom:14px}.is-structure-open .asl-inspector-section>strong{margin-bottom:9px}
+@media(max-width:1200px){.is-structure-open .asl-builder-elements{padding-left:12px;padding-right:12px}.is-structure-open #frm-asl-ui-customizer{padding-left:12px;padding-right:12px}.is-structure-open .asl-structure-inspector{padding-left:14px;padding-right:14px}.is-structure-open .asl-structure-inspector label{font-size:11px}}
+.is-builder-active{min-height:840px}.is-builder-active .asl-customizer__workspace{min-height:600px}.asl-builder-guide{overflow:hidden;flex-wrap:wrap;align-content:center;gap:5px 14px}
+.is-structure-open .asl-preview-stage{overflow-x:hidden}.is-structure-open .asl-structure-spacing{min-width:0}.is-structure-open .asl-structure-spacing input{width:100%;min-width:0}
+.asl-builder-elements button.is-selected{background:#e8f0ff;border-color:#7baaff}.is-structure-open .dashicons-editor-textcolor:before{content:"T";font:600 17px Georgia,serif}
+.is-builder-active #asl-ui-template,.is-builder-active .asl-builder-layout-control select{height:42px;min-height:42px;max-height:42px;box-sizing:border-box;border:1px solid #cdd8e5;border-radius:6px;padding-top:0;padding-bottom:0;line-height:normal}
+.is-builder-active .asl-customizer__toolbar{flex-wrap:wrap}
+@media(max-width:600px){.asl-customizer__workspace.is-structure-open{grid-template-columns:58px 130px 160px 240px 180px}}
+.asl-preview-data-control{display:none;align-items:center;gap:9px;margin-left:auto;color:var(--asl-text);font-size:12px;white-space:nowrap}.asl-preview-data-control>span:first-child{font-weight:600;margin-right:5px}#asl-preview-data-toggle{display:inline-flex;align-items:center;width:42px;min-width:42px;height:24px;padding:3px;border:0;border-radius:20px;background:#c4cfde;cursor:pointer;transition:background .15s}#asl-preview-data-toggle>span{display:block;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #15233d25;transition:transform .15s}#asl-preview-data-toggle[aria-checked=true]{background:#0d6efd}#asl-preview-data-toggle[aria-checked=true]>span{transform:translateX(18px)}#asl-preview-data-toggle:disabled{opacity:.55;cursor:wait}@media(max-width:1100px){.asl-preview-data-control{margin-left:0}}
+/* Reset Template only ever shows outside the Builder tab, where the Dummy
+   data control above is hidden and no longer there to push it to the right
+   edge of the toolbar itself. */
+#btn-asl-reset_uitemp{margin-left:auto}
+@media(max-width:960px){#btn-asl-reset_uitemp{margin-left:0}}
+/* Builder polish: editor chrome only; locator preview keeps its own styles. */
+.asl-customizer__workspace.is-structure-open{background:#f4f7fb;gap:12px;--asl-builder-border:#e0e7f0;--asl-builder-muted:#77859a}
+.is-structure-open .asl-builder-elements,.is-structure-open .asl-customizer__editor,.is-structure-open .asl-preview-panel,.is-structure-open .asl-structure-inspector{background:#fff;border-color:var(--asl-builder-border);border-radius:10px;box-shadow:0 2px 6px #243b5305}
+.is-structure-open .asl-builder-elements,.is-structure-open #frm-asl-ui-customizer,.is-structure-open .asl-structure-inspector{scrollbar-width:thin;scrollbar-color:#ccd6e4 transparent}
+.is-structure-open .asl-builder-elements h3,.is-structure-open #asl-pane-customizer>h3,.is-structure-open .asl-builder-preview-heading,.is-structure-open .asl-structure-inspector>h4:first-of-type{font-weight:650;letter-spacing:-.15px;color:#22324b}
+.is-structure-open .asl-preview-toolbar,.is-structure-open .asl-structure-inspector>h4:first-of-type{background:#fafbfd;border-color:#edf1f6}
+.is-structure-open #asl-pane-customizer>h3{background:#fafbfd;border-color:#edf1f6}
+.is-structure-open .asl-builder-elements p{color:var(--asl-builder-muted);font-size:11px;line-height:1.6;border-color:#edf1f6}
+.is-structure-open .asl-builder-elements h4{background:#f6f8fb;color:#6b7b91;font-size:10px;font-weight:650;letter-spacing:.7px;text-transform:uppercase;padding-top:10px;padding-bottom:10px}
+.is-structure-open .asl-builder-elements button{min-height:36px;height:auto;border-color:#e6ebf2;border-radius:6px;box-shadow:0 1px 2px #1b345003;transition:border-color .15s,background .15s,box-shadow .15s}
+.is-structure-open .asl-builder-elements button:hover{border-color:#9abafb;background:#f4f8ff;box-shadow:0 2px 5px #2563eb0a}
+.is-structure-open .asl-builder-elements button.is-selected{background:#edf4ff;border-color:#99baff}
+.is-structure-open .asl-palette-grip,.is-structure-open .asl-structure-grip{color:#a1adbf}
+.is-structure-open .asl-structure-row{height:38px;min-height:38px;border-radius:6px;border-color:#e5eaf2;margin-bottom:8px;transition:background .15s,border-color .15s,box-shadow .15s}
+.is-structure-open .asl-structure-row:hover{border-color:#bfd1ec;background:#fafcff}
+.is-structure-open .asl-structure-row.is-selected{background:#edf4ff;border-color:#8aaff8;box-shadow:0 0 0 1px #2563eb08}
+.is-structure-open .asl-structure-row [data-select]{font-weight:500;color:#35445b}
+.is-structure-open .asl-structure-row [data-remove-index]{color:#9aa6b6;border-radius:4px;padding:4px}
+.is-structure-open .asl-structure-row [data-remove-index]:hover{background:#fff0f1;color:#e34b5d}
+.is-structure-open .asl-structure-group[data-group=actions]{background:#f4f0fc;border-color:#e8e0f4;color:#78618f;font-weight:600;padding:10px}
+.is-structure-open .asl-builder-drop{background:#f7faff;border-color:#b0c9f2;color:#5884c4;border-radius:7px;padding:17px 8px;line-height:1.5}
+.is-structure-open .asl-builder-drop:before{content:'+';font-size:18px;vertical-align:-1px;margin-right:6px}
+.is-structure-open [data-structure-state]{color:#7b899d;font-size:10px;margin:12px 0}
+.is-structure-open .asl-structure-footer{position:static;background:#fff;border-top:1px solid #edf1f6;padding:12px 0 2px;margin-top:16px;gap:12px}
+.is-structure-open .asl-structure-inspector label{font-weight:500;color:#526178}
+.is-structure-open .asl-structure-inspector input:not([type=radio]):not([type=checkbox]),.is-structure-open .asl-structure-inspector select,.is-structure-open .asl-structure-inspector textarea{border-color:#dfe6f0;border-radius:6px;box-shadow:0 1px 2px #243b5303;color:#35445b}
+.is-structure-open .asl-inspector-section{border-color:#edf1f6}.is-structure-open .asl-inspector-section>strong,.is-structure-open .asl-structure-inspector>strong{color:#526178;font-weight:600}
+.is-structure-open .asl-inspector-align{border-color:#e0e7f0}.is-structure-open .asl-inspector-align button{min-height:34px}.is-structure-open .asl-inspector-align button[aria-pressed=true]{background:#edf4ff;color:#2369d8}
+.is-structure-open .asl-inspector-advanced{background:#fafbfd;border-color:#e5ebf3;padding:12px;color:#63738c}
+.is-structure-open [data-remove-field]{font-size:11px;color:#a46e76;margin-top:14px}.is-structure-open [data-remove-field]:hover{color:#dc3545}
+.is-structure-open .asl-builder-guide{background:#f8fafd;border-color:#e2e9f2;color:#8490a2;border-radius:8px}.is-structure-open .asl-builder-guide strong{color:#5e83bd}
+@media(prefers-reduced-motion:reduce){.is-structure-open .asl-builder-elements button,.is-structure-open .asl-structure-row{transition:none}}
+.is-structure-open .asl-builder-elements button{white-space:normal;line-height:1.4;overflow-wrap:anywhere}.is-structure-open .asl-builder-elements>h3,.is-structure-open .asl-builder-elements>p,.is-structure-open .asl-builder-elements>h4{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+/* A single data-source label and consistent non-radio inspector choices. */
+.asl-preview-data-control{gap:10px;padding:8px 12px;border:1px solid #e0e7f0;border-radius:24px;background:#fafbfd;min-height:38px}
+.asl-preview-data-control>span:first-child{margin:0;font-weight:500;font-size:12px;color:#596980}
+#asl-preview-data-toggle{width:36px;min-width:36px;height:21px;padding:3px;background:#c5d0df}
+#asl-preview-data-toggle>span{width:15px;height:15px}#asl-preview-data-toggle[aria-checked=true]>span{transform:translateX(15px)}
+.is-structure-open .asl-inspector-choice{display:flex;flex-direction:column;gap:5px;padding:4px;border:1px solid #e5eaf2;border-radius:8px;background:#f7f9fc}
+.is-structure-open .asl-inspector-choice button{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:7px 10px;border:1px solid transparent;border-radius:5px;background:transparent;color:#718097;font:inherit;font-size:11px;text-align:left;cursor:pointer}
+.is-structure-open .asl-inspector-choice button:before{content:'';width:5px;height:5px;border-radius:50%;background:#c2ccda;flex-shrink:0}
+.is-structure-open .asl-inspector-choice button[aria-pressed=true]{background:#fff;border-color:#dbe5f5;color:#3565ad;box-shadow:0 1px 3px #243b5308}
+.is-structure-open .asl-inspector-choice button[aria-pressed=true]:before{background:#4a7cc6}
+.is-structure-open .asl-inspector-choice button:hover{background:#fff;color:#3565ad}
+.is-structure-open .asl-use-theme{display:block;border:0;background:transparent;color:#8495ac;cursor:pointer;font:inherit;font-size:10px;padding:0;margin:-5px 0 18px;text-align:left}
+.is-structure-open .asl-use-theme:hover{color:#3565ad;text-decoration:underline}
+.is-structure-open .asl-structure-inspector .asl-inspector-color{align-items:center;gap:8px}
+.is-structure-open .asl-structure-inspector .asl-inspector-color input[type=color]{border-radius:6px;width:34px!important;min-width:34px;height:34px;padding:4px!important;background:#fff}
+.is-structure-open .asl-structure-row .asl-structure-grip{opacity:.6}.is-structure-open .asl-structure-row:hover .asl-structure-grip{opacity:1}
+.is-structure-open .asl-builder-drop{border-style:dashed;background:#fafcff;padding:14px 10px;font-size:11px}
+.is-structure-open .asl-inspector-advanced summary{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:500;list-style:none}
+.is-structure-open .asl-inspector-advanced summary:after{content:'+';font-size:15px;font-weight:400;color:#97a6ba}.is-structure-open .asl-inspector-advanced[open] summary:after{content:'?'}
+/* Builder columns (elements, structure, inspector) follow the visual editor reference. */
+.asl-ico{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.asl-ico--grip{width:10px;height:18px;flex-basis:10px;fill:currentColor;stroke:none}
+.asl-info-icon{display:inline-flex;margin-left:10px;color:#46536d;cursor:help}.asl-info-icon .asl-ico{width:17px;height:17px;flex-basis:17px}
+.asl-builder-preview-heading{display:inline-flex!important;align-items:center}
+.is-structure-open .asl-builder-elements,.is-structure-open .asl-customizer__editor,.is-structure-open .asl-structure-inspector{border-radius:14px;border-color:#e3e9f3;color:#16213a}
+.is-structure-open .asl-builder-elements{padding:0 14px 16px}
+.is-structure-open .asl-builder-elements>h3{margin:0 -14px;padding:16px 20px;font-size:18px;font-weight:700;letter-spacing:-.2px;color:#101a33;background:#f5f8fd}
+.is-structure-open .asl-builder-elements>p{margin:0 -14px;padding:2px 20px 16px;font-size:13px;line-height:1.4;color:#4a5874;background:#f5f8fd;border:0}
+.is-structure-open .asl-builder-elements>h4,.is-structure-open .asl-builder-elements>h4:not(:first-of-type){margin:14px -14px 10px;padding:9px 20px;font-size:16px;font-weight:700;letter-spacing:-.1px;text-transform:none;color:#101a33;background:#eef3fb}
+.is-structure-open .asl-builder-elements button{min-height:40px;gap:12px;padding:8px 12px;margin:0 0 6px;border:1px solid #dbe3ef;border-radius:8px;background:#fff;font-size:15px;font-weight:500;color:#16213a;box-shadow:0 1px 2px #101a330f;white-space:nowrap;overflow:hidden}
+.is-structure-open .asl-builder-elements button>span{overflow:hidden;text-overflow:ellipsis}
+.is-structure-open .asl-builder-elements button .asl-ico{color:#1f6fff}.is-structure-open .asl-builder-elements button .asl-ico--grip{color:#1f2a44}
+.is-structure-open .asl-builder-elements button:hover,.is-structure-open .asl-builder-elements button.is-selected{background:#edf4ff;border-color:#8db4ff}
+.is-structure-open #frm-asl-ui-customizer{padding:0 14px 14px}
+.is-structure-open #asl-pane-customizer>h3{display:flex;align-items:center;height:auto;min-height:70px;margin:0 -14px 16px;padding:0 20px;font-size:18px;font-weight:700;letter-spacing:-.2px;color:#101a33;background:#f5f8fd;border:0}
+.is-structure-open .asl-structure-row{height:42px;min-height:42px;gap:10px;padding:0 10px;margin-bottom:10px;border:1px solid #dbe3ef;border-radius:8px;box-shadow:0 1px 2px #101a330f}
+.is-structure-open .asl-structure-row.is-selected{background:#edf4ff;border-color:#8db4ff}
+.is-structure-open .asl-structure-row .asl-structure-grip{display:inline-flex;padding:0;color:#1f2a44;opacity:1}
+.is-structure-open .is-image-slot .asl-structure-grip{display:none}
+.is-structure-open .asl-structure-row [data-select]{gap:12px;font-size:15px;font-weight:500;color:#16213a}
+.is-structure-open .asl-structure-row [data-select]>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}
+.is-structure-open .asl-structure-row [data-remove-index]{display:inline-flex;padding:4px;color:#e5332a}.is-structure-open .asl-structure-row [data-remove-index] .asl-ico{width:18px;height:18px;flex-basis:18px}
+.is-structure-open .asl-structure-row [data-remove-index]:hover{background:#ffecea;color:#c8201a}
+.is-structure-open .asl-structure-group[data-group=actions]{display:flex;align-items:center;gap:12px;height:44px;margin:4px 0 10px;padding:0 10px;border:1px solid #e4dcfb;border-radius:8px;background:#efeaff;color:#16213a;font-size:15px;font-weight:500;cursor:pointer}
+.is-structure-open .asl-structure-group .asl-ico--grip{color:#1f2a44}.is-structure-open .asl-structure-group .asl-ico--zap{color:#6d3ef0}
+.is-structure-open .asl-structure-group .asl-ico--chevron{margin-left:auto;transition:transform .15s}.is-structure-open .asl-structure-group[aria-expanded=false] .asl-ico--chevron{transform:rotate(-90deg)}
+.is-structure-open .asl-structure-group[data-group=list]{display:flex;align-items:center;gap:12px;height:44px;margin:4px 0 10px;padding:0 10px;border:1px solid #cfe3fd;border-radius:8px;background:#eaf2ff;color:#16213a;font-size:15px;font-weight:500;cursor:pointer;text-transform:none}
+.is-structure-open .asl-structure-group[data-group=list] .asl-ico--list{color:#0d6efd}
+.is-structure-open .asl-structure-row.is-grouped{margin-left:22px}
+.is-structure-open .asl-structure-group[data-group=titlebox]{display:flex;align-items:center;gap:12px;height:44px;margin:4px 0 10px;padding:0 10px;border:1px solid #c9ead8;border-radius:8px;background:#e9f7ef;color:#16213a;font-size:15px;font-weight:500;cursor:pointer;text-transform:none}
+.is-structure-open .asl-structure-group[data-group=titlebox] .asl-ico--titlebox{color:#198754}
+.is-structure-open .asl-structure-row.is-titlebox{margin-left:22px}
+.is-structure-open .asl-structure-row.is-action{margin-left:22px}.is-structure-open .asl-structure-row[hidden]{display:none}
+.is-structure-open .asl-builder-drop{margin:14px 0;padding:18px 8px;border:1.5px dashed #6aa2ff;border-radius:10px;background:#e9f1ff;color:#1f6fff;font-size:15px;font-weight:600}
+.is-structure-open .asl-structure-inspector{padding:0 18px 18px;font-size:14px}
+.is-structure-open .asl-structure-inspector>h4:first-of-type{height:auto;min-height:70px;gap:14px;margin:0 -18px 18px;padding:0 22px;font-size:18px;font-weight:700;letter-spacing:-.2px;color:#101a33;background:#f5f8fd;border:0}
+.is-structure-open .asl-structure-inspector>h4:first-of-type .asl-ico{width:24px;height:24px;flex-basis:24px;color:#1f6fff}
+.is-structure-open .asl-structure-inspector label,.is-structure-open .asl-structure-inspector>strong,.is-structure-open .asl-inspector-section>strong{display:flex;gap:9px;margin-bottom:18px;font-size:14px;font-weight:700;color:#101a33}
+.is-structure-open .asl-structure-inspector>strong,.is-structure-open .asl-inspector-section>strong{margin-bottom:10px}
+.is-structure-open .asl-structure-inspector input:not([type=radio]):not([type=checkbox]):not([type=color]),.is-structure-open .asl-structure-inspector select,.is-structure-open .asl-structure-inspector textarea{height:40px;min-height:40px;padding:0 12px;border:1px solid #d5deeb;border-radius:8px;background-color:#fff;box-shadow:0 1px 2px #101a330a;font-size:14px;font-weight:400;line-height:normal;color:#16213a}
+.is-structure-open .asl-structure-inspector textarea{height:auto;min-height:84px;padding:10px 12px;line-height:1.5}
+.is-structure-open .asl-structure-inspector select,.is-builder-active .asl-builder-layout-control select{appearance:none;-webkit-appearance:none;max-width:100%;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%2316213a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px}
+.is-structure-open .asl-inspector-align{margin-bottom:20px;border:1px solid #d5deeb;border-radius:8px}
+.is-structure-open .asl-inspector-align button{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0;color:#16213a}.is-structure-open .asl-inspector-align button+button{border-left:1px solid #e3e9f3}
+.is-structure-open .asl-inspector-align button[aria-pressed=true]{background:#dfeaff;color:#1f6fff}
+.is-structure-open .asl-structure-inspector .asl-inspector-color{gap:12px}
+.is-structure-open .asl-structure-inspector .asl-inspector-color input[type=color]{width:38px!important;min-width:38px;height:38px;min-height:38px;padding:0!important;border:1px solid #d5deeb;border-radius:6px;background:#fff}
+.is-structure-open .asl-structure-inspector .asl-inspector-color input[type=text]{max-width:170px}
+.is-structure-open .asl-inspector-section{margin-bottom:18px;padding-bottom:18px;border-color:#e9eef6}
+.is-structure-open .asl-inspector-spacing{border:0;padding-bottom:0}
+.is-structure-open .asl-structure-spacing{gap:22px}.is-structure-open .asl-structure-spacing label{gap:8px;margin-bottom:0;font-size:14px;font-weight:500;color:#4a5874}
+.is-structure-open .asl-inspector-choice{gap:6px;padding:0;border:0;background:none}
+.is-structure-open .asl-inspector-choice button,.is-structure-open .asl-inspector-choice button[aria-pressed=true]{min-height:30px;padding:2px 0;gap:14px;border:0;background:none;box-shadow:none;font-size:14px;color:#16213a}
+.is-structure-open .asl-inspector-choice button:before{width:18px;height:18px;box-sizing:border-box;border:2px solid #9aa7bd;background:#fff}
+.is-structure-open .asl-inspector-choice button[aria-pressed=true]:before{border-color:#1f6fff;background:#1f6fff;box-shadow:inset 0 0 0 3px #fff}
+.is-structure-open .asl-inspector-advanced{margin-top:22px;padding:0 16px;border:1px solid #e3e9f3;border-radius:10px;background:#f5f8fd;color:#16213a}
+.is-structure-open .asl-inspector-advanced summary{min-height:52px;font-size:15px;font-weight:700;color:#101a33}.is-structure-open .asl-inspector-advanced[open] summary{margin-bottom:6px}
+.is-structure-open .asl-inspector-advanced summary::-webkit-details-marker{display:none}
+.is-structure-open .asl-inspector-advanced summary:after,.is-structure-open .asl-inspector-advanced[open] summary:after{content:'';width:8px;height:8px;margin-right:4px;border:solid #16213a;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.is-structure-open .asl-inspector-advanced[open] summary:after{transform:translateY(2px) rotate(-135deg)}
+.is-structure-open .asl-inspector-advanced label{font-size:13px;font-weight:600;margin-bottom:14px}
+.is-structure-open .asl-inspector-advanced .asl-use-theme,.is-structure-open .asl-inspector-advanced [data-remove-field]{display:block;margin:0 0 12px;padding:0;font-size:13px}
+.is-structure-open .asl-inspector-advanced .asl-use-theme{color:#1f6fff}.is-structure-open .asl-inspector-advanced [data-remove-field]{color:#d3362d}
+@media(max-width:1500px){.is-structure-open .asl-builder-elements button,.is-structure-open .asl-structure-row [data-select],.is-structure-open .asl-structure-group[data-group=actions],.is-structure-open .asl-builder-drop{font-size:13px}.is-structure-open .asl-builder-elements button,.is-structure-open .asl-structure-row,.is-structure-open .asl-structure-row [data-select]{gap:8px}.is-structure-open .asl-builder-elements>h3,.is-structure-open #asl-pane-customizer>h3,.is-structure-open .asl-structure-inspector>h4:first-of-type{font-size:16px}.is-structure-open .asl-builder-elements>h4{font-size:14px}.is-structure-open .asl-structure-spacing{gap:10px}}
+.is-structure-open .asl-preview-toolbar{height:70px;min-height:70px;padding:0 20px;background:#f5f8fd;border:0}.is-structure-open .asl-builder-preview-heading{font-size:18px;font-weight:700;letter-spacing:-.2px;color:#101a33}
+@media(max-width:1500px){.is-structure-open .asl-builder-preview-heading{font-size:16px}}
+.is-structure-open .asl-structure-check input[type=checkbox]{appearance:auto;-webkit-appearance:auto;accent-color:#1f6fff;width:16px;height:16px;min-width:16px;margin:0;box-shadow:none}.is-structure-open .asl-structure-check input[type=checkbox]:checked:before{content:none}
+/* Builder: Add Elements as a 2-column card grid, with a collapsible panel. */
+.is-structure-open .asl-builder-elements{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 10px}
+.is-structure-open .asl-builder-elements>h3,.is-structure-open .asl-builder-elements>p,.is-structure-open .asl-builder-elements>h4{grid-column:1/-1}
+.is-structure-open .asl-builder-elements>h3{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.asl-elements-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asl-elements-toggle{flex:0 0 auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid #dbe3ef;border-radius:7px;background:#fff;color:#71809a;cursor:pointer;box-shadow:0 1px 2px #101a330f;text-align:center;white-space:nowrap;position:static!important}
+.asl-elements-toggle:hover{background:#edf4ff;border-color:#8db4ff;color:#1f6fff}
+.asl-elements-toggle .asl-ico{width:17px!important;height:17px!important;flex-basis:17px!important;stroke-width:1.8;color:inherit!important}
+.is-structure-open .asl-builder-elements button{position:relative;flex-direction:column;align-items:center;justify-content:center;gap:9px;height:auto;min-height:88px;margin:0;padding:16px 8px 12px;text-align:center;white-space:normal;transition:background .15s,border-color .15s,opacity .15s}
+.is-structure-open .asl-builder-elements button>span:not(.asl-palette-added){overflow:visible;text-overflow:clip;white-space:normal;font-size:12px;line-height:1.3}
+.is-structure-open .asl-builder-elements .asl-palette-grip{display:none}
+.is-structure-open .asl-builder-elements button .asl-ico{width:22px;height:22px;flex-basis:22px}
+.is-structure-open .asl-builder-elements .asl-palette-added{display:block;position:absolute;top:9px;right:9px;width:8px;height:8px;padding:0;border-radius:50%;background:#16a34a;font-size:0;line-height:0;color:transparent}
+/* Already-added elements step back (muted) so the ones still worth adding stand out. */
+.is-structure-open .asl-builder-elements button[data-added=true]{background:#f7f8fa;border-color:#e9edf2}
+.is-structure-open .asl-builder-elements button[data-added=true] .asl-ico{color:#aab4c4}
+.is-structure-open .asl-builder-elements button[data-added=true]>span:not(.asl-palette-added){color:#9aa5b8;font-weight:400}
+.is-structure-open .asl-builder-elements button[data-added=true]:hover{background:#edf4ff;border-color:#8db4ff}
+.is-structure-open .asl-builder-elements button[data-added=true]:hover .asl-ico,.is-structure-open .asl-builder-elements button[data-added=true]:hover>span:not(.asl-palette-added){color:#1f6fff}
+.is-structure-open .asl-builder-elements button:not([data-added=true]):not([data-unsupported]) .asl-ico{color:#1f6fff}
+.is-structure-open .asl-builder-elements button:not([data-added=true]):not([data-unsupported])>span:not(.asl-palette-added){color:#16213a;font-weight:600}
+.is-structure-open .asl-builder-elements button.is-selected,.is-structure-open .asl-builder-elements button.is-selected[data-added=true]{background:#edf4ff;border-color:#8db4ff}
+.is-structure-open .asl-builder-elements button.is-selected .asl-ico,.is-structure-open .asl-builder-elements button.is-selected>span:not(.asl-palette-added){color:#1f6fff;font-weight:600}
+.is-structure-open .asl-builder-elements button[data-pro-locked]{cursor:pointer;background:linear-gradient(145deg,#fbf9ff,#f5f0ff);border-color:#ddd0fb;color:#6d28d9;opacity:1}
+.is-structure-open .asl-builder-elements button[data-pro-locked]:hover,.is-structure-open .asl-builder-elements button[data-pro-locked]:focus-visible{background:#f3ecff;border-color:#a78bfa;box-shadow:0 0 0 2px #ede9fe;outline:0}
+.is-structure-open .asl-builder-elements button[data-pro-locked] .asl-ico{color:#7c3aed!important}
+.is-structure-open .asl-builder-elements button[data-pro-locked]>span:not(.asl-builder-pro-badge){color:#4c1d95!important;font-weight:600!important}
+.asl-builder-pro-badge{position:absolute;top:7px;right:7px;padding:2px 5px;border:1px solid #c4b5fd;border-radius:4px;background:#fff;color:#6d28d9;font-size:7px;font-weight:800;line-height:1.2;letter-spacing:.05em}
+/* Collapsed: the Add Elements column shrinks to a slim rail; Preview gains the freed space, not Template Structure. */
+.asl-customizer__workspace.is-structure-open.is-elements-collapsed{grid-template-columns:72px 54px minmax(250px,290px) minmax(0,1fr) minmax(260px,300px)}
+.is-elements-collapsed .asl-builder-elements{display:flex;flex-direction:column;align-items:center;padding:16px 0 0}
+.is-elements-collapsed .asl-builder-elements>h3{display:contents}
+.is-elements-collapsed .asl-elements-title{writing-mode:vertical-rl;transform:rotate(180deg);margin-top:14px;font-size:13px;white-space:nowrap;overflow:visible}
+.is-elements-collapsed .asl-builder-elements>p,.is-elements-collapsed .asl-builder-elements>h4,.is-elements-collapsed .asl-builder-elements button[data-add-element]{display:none}
+@media(max-width:1500px){.is-structure-open .asl-builder-elements button{font-size:11px}}
+@media(max-width:1200px){.asl-customizer__workspace.is-structure-open.is-elements-collapsed{grid-template-columns:72px 54px minmax(250px,290px) minmax(0,1fr) minmax(260px,300px)}}
+@media(max-width:850px){.asl-customizer__workspace.is-structure-open.is-elements-collapsed{grid-template-columns:72px 54px 160px minmax(0,1fr) 180px}}
+/* Builder, under 1300px: Add Elements / Template Structure / Inspector no
+   longer fit side by side without squeezing the live preview, so they take
+   turns in one shared column instead — Add Elements by default,
+   Add Elements or the Inspector overlaying it only while actually needed
+   (ui-structure.js's setMobilePanel toggles .asl-mobile-panel-elements /
+   .asl-mobile-panel-inspector on the workspace). The live preview keeps its
+   own full column throughout and is never affected. 1300px and up: none of
+   this applies, the normal 5-column layout above is unchanged. */
+.asl-mobile-elements-open,.asl-mobile-back{display:none}
+@media(max-width:1299px){
+  .asl-customizer__workspace.is-structure-open:not(.is-elements-collapsed),
+  .asl-customizer__workspace.is-structure-open.is-elements-collapsed,
+  .asl-customizer__workspace.is-structure-open.asl-wide-preview:not(.is-elements-collapsed),
+  .asl-customizer__workspace.is-structure-open.is-elements-collapsed.asl-wide-preview{grid-template-columns:72px minmax(240px,320px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 46px}
+  .is-structure-open .asl-builder-elements,.is-structure-open .asl-customizer__editor,.is-structure-open .asl-structure-inspector{grid-column:2;grid-row:1;width:auto;min-width:0}
+  /* padding-right:0 cancels the same leftover max-width:1250px rule's
+     padding-right:240px, which made room for that old absolutely-positioned
+     Inspector overlay this range no longer uses. */
+  .is-structure-open .asl-preview-panel{grid-column:3;grid-row:1;padding-right:0}
+  .is-structure-open .asl-builder-guide{grid-column:1 / 4}
+  .is-structure-open .asl-builder-elements,.is-structure-open .asl-structure-inspector{display:none}
+  .asl-mobile-panel-elements .asl-builder-elements{display:grid}
+  .asl-mobile-panel-elements .asl-customizer__editor{display:none}
+  .asl-mobile-panel-inspector .asl-structure-inspector{display:block}
+  .asl-mobile-panel-inspector .asl-customizer__editor{display:none}
+  /* Resets a leftover max-width:1250px rule from an earlier, unrelated
+     responsive attempt (position:absolute;top:60px;right:0;bottom:0;
+     width:230px;z-index:4) that this range also matches — without this,
+     "position" is overridden below but its top/right/bottom/width/z-index
+     still apply, since nothing here otherwise touches them. */
+  .is-structure-open .asl-structure-inspector{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:auto;z-index:auto;box-shadow:none}
+  /* Template Structure's own "+" back into Add Elements. */
+  .asl-mobile-elements-open{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:auto;padding:0;border:1px solid #cfe3fd;border-radius:6px;background:#eaf2ff;color:#1670ff;cursor:pointer}
+  .asl-mobile-elements-open .asl-ico{width:15px;height:15px}
+  /* Inspector's own close — a real flex child of its h4 (see inspect()'s
+     `heading` in ui-structure.js), so it centers against whatever that
+     heading's actual height turns out to be instead of a guessed offset. */
+  .asl-structure-inspector .asl-mobile-back{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:auto;width:28px;height:28px;border:0;border-radius:50%;background:#eef2f8;color:#46536d;font-size:18px;line-height:1;cursor:pointer}
+  .asl-structure-inspector .asl-mobile-back:hover{background:#e2e8f2;color:#17233a}
+}

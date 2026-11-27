@@ -112,11 +112,16 @@ class AjaxHandler {
     $this->register_route('export_configs', 'Setting', 'export_configs');
     $this->register_route('import_configs', 'Setting', 'import_configs');
 
-    $this->register_route('save_custom_fields', 'Setting', 'save_custom_fields'); 
+    $this->register_route('save_custom_fields', 'Setting', 'save_custom_fields');
+    $this->register_route('ensure_custom_field', 'Setting', 'ensure_custom_field');
+    $this->register_route('ensure_custom_fields', 'Setting', 'ensure_custom_fields');
+    $this->register_route('save_preview_draft', 'Setting', 'save_preview_draft');
     $this->register_route('backup_tmpl', 'Setting', 'backup_template');
     $this->register_route('remove_tmpl', 'Setting', 'remove_template');
     $this->register_route('cache_status', 'Setting', 'manage_cache');
     $this->register_route('load_ui_settings', 'Setting', 'load_ui_settings');
+    $this->register_route('preview_store_status', 'Setting', 'preview_store_status');
+    $this->register_route('save_data_source', 'Setting', 'save_data_source');
     $this->register_route('sl_theme_ui_save', 'Setting', 'sl_theme_ui_save');
     $this->register_route('reset_ui_template', 'Setting', 'reset_ui_template');
     $this->register_route('expertise_level', 'Setting', 'expertise_level');

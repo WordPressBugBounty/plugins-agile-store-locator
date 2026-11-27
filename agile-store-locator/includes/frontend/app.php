@@ -112,14 +112,19 @@ class App
         }
         $template = $this->sanitize_template($template);
         $attributes = ['template' => $template];
-        $appearance = isset($_GET['appearance']) && is_array($_GET['appearance']) ? wp_unslash($_GET['appearance']) : [];
+        $draft = [];
+        if (isset($_GET['draft']) && preg_match('/^[A-Za-z0-9]+$/', wp_unslash($_GET['draft']))) {
+            $stored = get_transient('asl_preview_draft_' . wp_unslash($_GET['draft']));
+            if (is_array($stored)) $draft = $stored;
+        }
+        $appearance = isset($draft['appearance']) ? $draft['appearance'] : (isset($_GET['appearance']) && is_array($_GET['appearance']) ? wp_unslash($_GET['appearance']) : []);
         foreach (\AgileStoreLocator\Helper::customizer_appearance_options() as $key => $allowed) {
             if ($key === 'tabs_layout') continue;
             if (isset($appearance[$key]) && is_string($appearance[$key]) && in_array($appearance[$key], $allowed, true)) {
                 $attributes[$key] = $appearance[$key];
             }
         }
-        $filters = isset($_GET['filters']) && is_array($_GET['filters']) ? wp_unslash($_GET['filters']) : [];
+        $filters = isset($draft['filters']) ? $draft['filters'] : (isset($_GET['filters']) && is_array($_GET['filters']) ? wp_unslash($_GET['filters']) : []);
         $boolean_filters = ['advance_filter', 'hide_search', 'ddl_search', 'distance_slider'];
         $allowed_search_fields = ['title', 'street', 'city', 'state', 'postal_code', 'country', 'description', 'description_2'];
         $allowed_filter_fields = array_column(\AgileStoreLocator\Model\Attribute::get_controls(), 'field');
@@ -131,7 +136,7 @@ class App
             elseif ($key === 'fixed_radius' && ($value === '' || (ctype_digit($value) && (int) $value > 0))) $attributes[$key] = $value;
             elseif ($key === 'select_category' && ($value === '' || preg_match('/^\d+(?:,\d+)*$/', $value))) $attributes[$key] = $value;
         }
-        $map_settings = isset($_GET['map']) && is_array($_GET['map']) ? wp_unslash($_GET['map']) : [];
+        $map_settings = isset($draft['map']) ? $draft['map'] : (isset($_GET['map']) && is_array($_GET['map']) ? wp_unslash($_GET['map']) : []);
         $boolean_map_settings = ['category_marker', 'marker_title', 'marker_label', 'geo_marker', 'radius_circle', 'cluster', 'fit_bound'];
         $zoom_map_settings = ['cluster_max_zoom', 'zoom', 'zoom_li', 'search_zoom'];
         $allowed_map_styles = ['default', 'bright', 'positron', 'dark', 'fiord', 'osm-bright-smooth', 'osm-carto', 'dark-matter', 'streets-v12', 'outdoors-v12', 'light-v11', 'dark-v11', 'satellite-v9', 'satellite-streets-v12', 'streets-v4', 'basic-v2', 'bright-v2', 'outdoor-v2', 'topo-v2', 'satellite'];
@@ -149,7 +154,7 @@ class App
             elseif ($key === 'scroll_wheel' && in_array($value, ['default', '0', '1'], true)) $attributes[$key] = $value;
         }
         if (isset($attributes['tile_provider_style'])) $attributes['maplibre_style_url'] = '';
-        $layout = isset($_GET['locator_layout']) && is_array($_GET['locator_layout']) ? wp_unslash($_GET['locator_layout']) : [];
+        $layout = isset($draft['locator_layout']) ? $draft['locator_layout'] : (isset($_GET['locator_layout']) && is_array($_GET['locator_layout']) ? wp_unslash($_GET['locator_layout']) : []);
         if (in_array($template, \AgileStoreLocator\Helper::customizer_layout_templates(), true)) {
             foreach ($layout as $key => $value) {
                 if (strpos($key, 'list-width-') === 0) continue;
@@ -157,7 +162,7 @@ class App
             }
         }
         $this->register_styles();
-        $dimensions = isset($_GET['locator_dimensions']) && is_array($_GET['locator_dimensions']) ? wp_unslash($_GET['locator_dimensions']) : [];
+        $dimensions = isset($draft['locator_dimensions']) ? $draft['locator_dimensions'] : (isset($_GET['locator_dimensions']) && is_array($_GET['locator_dimensions']) ? wp_unslash($_GET['locator_dimensions']) : []);
         foreach (\AgileStoreLocator\Helper::customizer_dimension_keys() as $key) {
             if (isset($dimensions[$key]) && \AgileStoreLocator\Helper::valid_customizer_dimension($dimensions[$key])) $attributes[$key] = $dimensions[$key];
         }
@@ -1206,11 +1211,12 @@ class App
             $ddl_fields_str = \AgileStoreLocator\Model\Attribute::sql_query_fields();
 
             //  Run the main query
+            $visibility = \AgileStoreLocator\Model\Store::public_visibility_clause('s');
             $query   = "SELECT s.`id`, `title`,  `description`, `street`,  `city`,  `state`, `postal_code`, `country`, `lat`,`lng`,`phone`,  `fax`,`email`,`website`,`logo_id`,{$ASL_PREFIX}storelogos.`path`,`marker_id`,`description_2`,`open_hours`, `ordr`,$ddl_fields_str, `custom`,
                     group_concat(category_id) as categories, lang FROM {$ASL_PREFIX}stores as s
                     LEFT JOIN {$ASL_PREFIX}storelogos ON logo_id = {$ASL_PREFIX}storelogos.id
                     LEFT JOIN {$ASL_PREFIX}stores_categories ON s.`id` = {$ASL_PREFIX}stores_categories.store_id
-                    WHERE {$where_clause}";
+                    WHERE {$where_clause} AND {$visibility}";
 
             $results  = $wpdb->get_results($wpdb->prepare($query, [$q_param]));
 
@@ -2197,6 +2203,16 @@ class App
         // Get the categories
         list($all_categories, $has_child_categories) = \AgileStoreLocator\Model\Category::get_app_categories($lang, $category_clause);
 
+        //  Same dummy-data switch as load_stores() — pair the bundled sample
+        //  categories with the bundled sample stores so their category tags
+        //  actually resolve, instead of mixing them with this site's real,
+        //  differently-numbered categories. Builder preview only — real
+        //  visitors always see Manage Stores data.
+        if (\AgileStoreLocator\Model\Preview::is_dummy()) {
+            $all_categories = array_map(function($category) {return (object) $category;}, \AgileStoreLocator\Model\Preview::categories());
+            $has_child_categories = false;
+        }
+
         //  Has child categories or not?
         $all_configs['has_child_categories'] = $has_child_categories;
 
@@ -2527,6 +2543,17 @@ class App
                 break;
         }
 
+        // Google-backed search needs consent before the locator can initialize.
+        // Keep its full-widget prompt visible; only independent MapLibre shells
+        // can initialize behind a map-only consent prompt.
+        $gdpr_search_provider = strtolower((string) ($all_configs['search_provider'] ?? 'automatic'));
+        $gdpr_google_search = in_array($gdpr_search_provider, ['google', 'google_new', 'google_legacy'], true)
+            || (in_array($gdpr_search_provider, ['automatic', 'auto'], true)
+                && in_array((string) ($all_configs['search_type'] ?? '0'), ['0', '3'], true));
+        $maplibre_map_only_gdpr = (string) ($all_configs['gdpr'] ?? '0') === '1'
+            && strtolower((string) ($all_configs['map_vendor'] ?? 'google')) === 'maplibre'
+            && !$gdpr_google_search;
+
         // Customization of Template file
         if ($template_file) {
 
@@ -2559,7 +2586,14 @@ class App
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce'    => $title_nonce,
             'default_lang'  => get_locale(),
-            'lang'                  => $lang
+            'lang'                  => $lang,
+            // So the store-list AJAX call below can identify itself as part
+            // of this same authenticated Builder preview (see Preview::is_dummy()
+            // and data-source.js) — real visitors never have these GET params,
+            // so this stays empty for them and they always get Manage Stores data.
+            'preview'       => isset($_GET['asl-customizer-preview']) ? '1' : '',
+            'preview_nonce' => isset($_GET['_wpnonce']) ? sanitize_text_field(wp_unslash($_GET['_wpnonce'])) : '',
+            'preview_data'  => isset($_GET['preview_data']) ? sanitize_text_field(wp_unslash($_GET['preview_data'])) : '',
         ]);
 
         //  Since version 4.9.15

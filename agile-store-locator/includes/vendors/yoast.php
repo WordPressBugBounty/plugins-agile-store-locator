@@ -65,7 +65,9 @@ class Yoast {
 
     if ($store_uri) {
       $store_details = \AgileStoreLocator\Model\Store::get_store_id_via_slug();
-      $title = $store_details->title . ' - ' . $title;
+      if ($store_details && isset($store_details->title)) {
+        $title = $store_details->title . ' - ' . $title;
+      }
     }
 
     return $title;
@@ -99,9 +101,15 @@ class Yoast {
    */
   public function change_opengraph_url( $url ) {
 
-      $url = $url.get_query_var('sl-store', false);
+      $store_uri = get_query_var('sl-store', false);
 
-      return $url;
+      if (!$store_uri || !\AgileStoreLocator\Model\Store::get_store_id_via_slug()) {
+        return $url;
+      }
+
+      $store_url = \AgileStoreLocator\Schema\Slug::build_store_detail_url($store_uri);
+
+      return $store_url ? $store_url : $url;
   }
 
   /**

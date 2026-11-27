@@ -171,6 +171,9 @@ class Manager extends Base {
 
     if ('sl-ui-customizer' === $asl_page) {
       wp_enqueue_style( 'asl_ui_customizer', ASL_URL_PATH . 'admin/css/ui-customizer.css', array(), filemtime(ASL_PLUGIN_PATH . 'admin/css/ui-customizer.css'), 'all' );
+      $asl_sweetalert_css_path = ASL_PLUGIN_PATH . 'admin/css/sweetalert-ui.css';
+      $asl_sweetalert_css_ver  = file_exists($asl_sweetalert_css_path) ? filemtime($asl_sweetalert_css_path) : $this->version;
+      wp_enqueue_style( 'asl_sweetalert_ui', ASL_URL_PATH . 'admin/css/sweetalert-ui.css', array(), $asl_sweetalert_css_ver, 'all' );
       return;
     }
 
@@ -288,7 +291,9 @@ class Manager extends Base {
     wp_register_script( $this->AgileStoreLocator.'-dashboard', ASL_URL_PATH . 'admin/js/dashboard.js', array('jquery', $this->AgileStoreLocator.'-lib', $this->AgileStoreLocator.'-datetimepicker'), $this->version, false );
 
     // UI Customizer
-    wp_register_script( $this->AgileStoreLocator.'-ui-customizer', ASL_URL_PATH . 'admin/js/ui-customizer.js', array('jquery'), filemtime(ASL_PLUGIN_PATH . 'admin/js/ui-customizer.js'), true );
+    wp_register_script( $this->AgileStoreLocator.'-ui-native-template', ASL_URL_PATH . 'admin/js/ui-native-template.js', array(), filemtime(ASL_PLUGIN_PATH . 'admin/js/ui-native-template.js'), true );
+    wp_register_script( $this->AgileStoreLocator.'-ui-structure', ASL_URL_PATH . 'admin/js/ui-structure.js', array('jquery', 'jquery-ui-sortable', $this->AgileStoreLocator.'-ui-native-template', $this->AgileStoreLocator.'-lib'), filemtime(ASL_PLUGIN_PATH . 'admin/js/ui-structure.js'), true );
+    wp_register_script( $this->AgileStoreLocator.'-ui-customizer', ASL_URL_PATH . 'admin/js/ui-customizer.js', array('jquery', $this->AgileStoreLocator.'-ui-structure'), filemtime(ASL_PLUGIN_PATH . 'admin/js/ui-customizer.js'), true );
   }
 
   /**
@@ -490,11 +495,32 @@ class Manager extends Base {
    */
   public function page_ui_customizer() {
     wp_enqueue_script($this->AgileStoreLocator.'-ui-customizer');
+
+    $custom_fields = \AgileStoreLocator\Helper::get_custom_fields();
+    $custom_fields = is_array($custom_fields) ? $custom_fields : [];
+    $custom_field_options = [];
+    foreach ($custom_fields as $field_name => $field) {
+      $custom_field_options[] = [
+        'name'     => $field_name,
+        'label'    => isset($field['label']) && $field['label'] !== '' ? $field['label'] : $field_name,
+        'type'     => isset($field['type']) ? $field['type'] : 'text',
+        'platform' => isset($field['platform']) ? $field['platform'] : '',
+      ];
+    }
+
     wp_localize_script($this->AgileStoreLocator.'-ui-customizer', 'ASL_CUSTOMIZER', array(
       'ajaxUrl' => admin_url('admin-ajax.php'),
       'nonce'   => wp_create_nonce('asl-nounce'),
       'previewUrl' => add_query_arg(array('asl-customizer-preview' => '1', '_wpnonce' => wp_create_nonce('asl-customizer-preview')), home_url('/')),
       'template' => 'template-' . \AgileStoreLocator\Helper::get_configs('template'),
+      // Store Status and Opening Hours are two faces of the same "Hours
+      // Format" setting (Appearance tab) — only one ever renders on the
+      // frontend (see aa-scripts/src/site/data-source.js's show_store_status),
+      // so the Builder palette uses this to show only the one that applies.
+      'showStoreStatus' => \AgileStoreLocator\Helper::get_configs('week_hours') == '0',
+      'customFields' => $custom_field_options,
+      'dataSource' => \AgileStoreLocator\Model\Preview::data_source(),
+      'upgradeUrl' => defined('ASL_UPGRADE_URL') ? ASL_UPGRADE_URL : 'https://agilestorelocator.com/pricing/?utm_source=wordpress-admin&utm_medium=builder&utm_campaign=free-version',
       'strings' => array(
         'loading'    => esc_html__('Loading…', 'asl_locator'),
         'saving'     => esc_html__('Saving…', 'asl_locator'),
@@ -504,6 +530,25 @@ class Manager extends Base {
         'discard'    => esc_html__('Discard unsaved changes and load this template?', 'asl_locator'),
         'loadFirst'  => esc_html__('Load a template before saving.', 'asl_locator'),
         'error'      => esc_html__('Something went wrong. Please try again.', 'asl_locator'),
+        'addFieldConfirm' => esc_html__('Add a custom field?', 'asl_locator'),
+        // Used as a plain <input placeholder> value (set via .attr(), never
+        // parsed as HTML), so this must stay unescaped or quotes would show
+        // up literally as "&quot;" instead of decoding.
+        'addFieldPrompt'  => __('Name for the new field (e.g. "Coupon URL"):', 'asl_locator'),
+        'addFieldAdd'     => esc_html__('Add Field', 'asl_locator'),
+        'addFieldRequired' => __('Please enter a name for the field.', 'asl_locator'),
+        'addFieldFailed'  => esc_html__('Could not create the field. Linking to the store Website instead.', 'asl_locator'),
+        'ratingFieldAdded' => esc_html__('Rating field added', 'asl_locator'),
+        // aswal renders `text` via .textContent (no entity decoding, unlike
+        // `title` which goes through .innerHTML), so this must stay unescaped.
+        'ratingFieldAddedDetail' => __('A "Rating" field has been added under Manage Additional Fields. Set each store\'s rating (1-5, decimals allowed) from Manage Store.', 'asl_locator'),
+        'addSocialConfirm' => esc_html__('Add social icon fields?', 'asl_locator'),
+        'addSocialConfirmDetail' => __('No social icon fields exist yet. Add fields for Facebook, Instagram, LinkedIn, YouTube and X (Twitter) now? Only the ones you fill in from Manage Store will show.', 'asl_locator'),
+        'addSocialAdd' => esc_html__('Add Fields', 'asl_locator'),
+        'proBuilderTitle' => esc_html__('Add richer content to every store', 'asl_locator'),
+        'proBuilderDetail' => esc_html__('Upgrade to Pro to add Rating Stars, Social Icons, Custom Buttons and Custom Text, plus unlock nine additional locator templates.', 'asl_locator'),
+        'proBuilderUpgrade' => esc_html__('Upgrade to Pro', 'asl_locator'),
+        'proBuilderContinue' => esc_html__('Continue with Free', 'asl_locator'),
       ),
     ));
 

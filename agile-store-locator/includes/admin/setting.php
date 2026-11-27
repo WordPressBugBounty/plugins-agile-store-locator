@@ -21,6 +21,53 @@ use AgileStoreLocator\Admin\Base;
 class Setting extends Base
 {
     /**
+     * Stash this request's not-yet-saved Design/Layout/Filters/Map values so
+     * the live-preview iframe's URL can carry one short token instead of
+     * every value inline (customizer_preview() reads it back by the same
+     * token). Short-lived and scoped to this one preview reload — never
+     * written to any setting a real visitor could see.
+     */
+    public function save_preview_draft() {
+        $data = [];
+        foreach (['appearance', 'filters', 'map', 'locator_layout', 'locator_dimensions'] as $key) {
+            if (isset($_POST[$key]) && is_array($_POST[$key])) {
+                $data[$key] = array_map(function ($value) {
+                    return is_scalar($value) ? sanitize_text_field(wp_unslash((string) $value)) : '';
+                }, $_POST[$key]);
+            }
+        }
+        $token = wp_generate_password(20, false, false);
+        set_transient('asl_preview_draft_' . $token, $data, 10 * MINUTE_IN_SECONDS);
+        $response = new \stdclass();
+        $response->success = true;
+        $response->token = $token;
+        return $this->send_response($response);
+    }
+
+    /** Persist the Builder's Live/Dummy preview choice. Only affects the Builder's own preview, never the real locator. */
+    public function save_data_source() {
+        $source = isset($_REQUEST['source']) ? sanitize_text_field(wp_unslash($_REQUEST['source'])) : '';
+        if (!in_array($source, ['dummy', 'live'], true)) {
+            return $this->send_response((object) ['success' => false, 'error' => __('Invalid data source.', 'asl_locator')]);
+        }
+        update_option('asl_data_source', $source, false);
+        $this->send_response((object) ['success' => true, 'source' => $source]);
+    }
+
+    /** Read availability without adding or modifying any stores. */
+    public function preview_store_status() {
+        global $wpdb;
+        $total = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . ASL_PREFIX . 'stores');
+        $active = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ASL_PREFIX . "stores WHERE (is_disabled IS NULL OR is_disabled = 0) AND (pending IS NULL OR pending = '') AND lat IS NOT NULL AND lat != '' AND lng IS NOT NULL AND lng != ''");
+        $this->send_response((object) [
+            'success' => true, 'available' => $active > 0, 'total' => $total,
+            'active' => $active,
+            'message' => $active > 0 ? __('Live store data is available.', 'asl_locator') : ($total === 0
+                ? __('Manage Stores has no stores. Add a store to use live data.', 'asl_locator')
+                : __('No active stores with coordinates are available in Manage Stores. Enable or update a store to use live data.', 'asl_locator')),
+        ]);
+    }
+    /**
      * [__construct description]
      */
     public function __construct()
@@ -169,6 +216,50 @@ class Setting extends Base
             $data_['store_page_address_format'] = sanitize_text_field($data_['store_page_address_format']);
         }
 
+        if (isset($data_['default_country'])) {
+            $default_country = absint($data_['default_country']);
+            if ($default_country && !$wpdb->get_var($wpdb->prepare('SELECT id FROM ' . ASL_PREFIX . 'countries WHERE id = %d', $default_country))) {
+                $response->msg = esc_attr__('Please select a valid default country.', 'asl_locator');
+                $response->success = false;
+                return $this->send_response($response);
+            }
+            $data_['default_country'] = $default_country ? (string) $default_country : '';
+        }
+
+        if (isset($data_['store_form_default_hours'])) {
+            $hours = json_decode($data_['store_form_default_hours'], true);
+            $valid_days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+            if (!is_array($hours)) {
+                $response->msg = esc_attr__('Please enter a valid default store schedule.', 'asl_locator');
+                $response->success = false;
+                return $this->send_response($response);
+            }
+
+            $clean_hours = [];
+            foreach ($valid_days as $day) {
+                $value = isset($hours[$day]) ? $hours[$day] : ['9:30 AM - 6:30 PM'];
+                if ($value === '0' || $value === '1') {
+                    $clean_hours[$day] = $value;
+                } elseif (is_array($value) && isset($value[0]) && is_string($value[0])) {
+                    $range_parts = explode(' - ', sanitize_text_field($value[0]), 2);
+                    $time_pattern = '/^((?:0?[1-9]|1[0-2]):[0-5][0-9])\s*(AM|PM)$/i';
+                    if (count($range_parts) !== 2 || !preg_match($time_pattern, trim($range_parts[0]), $start_match) || !preg_match($time_pattern, trim($range_parts[1]), $end_match)) {
+                        $response->msg = esc_attr__('Enter valid start and end times, for example 8:30 AM and 5:30 PM.', 'asl_locator');
+                        $response->success = false;
+                        return $this->send_response($response);
+                    }
+                    $clean_hours[$day] = [
+                        strtoupper($start_match[1] . ' ' . $start_match[2]) . ' - ' . strtoupper($end_match[1] . ' ' . $end_match[2]),
+                    ];
+                } else {
+                    $response->msg = esc_attr__('Please enter a valid default store schedule.', 'asl_locator');
+                    $response->success = false;
+                    return $this->send_response($response);
+                }
+            }
+            $data_['store_form_default_hours'] = wp_json_encode($clean_hours);
+        }
+
         if (isset($data_['action_button_display'])) {
             $data_['action_button_display'] = in_array($data_['action_button_display'], ['icons', 'text', 'both'], true)
                 ? $data_['action_button_display']
@@ -183,7 +274,7 @@ class Setting extends Base
                 ['key' => $key]
             );
 
-            if (0 === $updated && in_array($key, ['map_vendor', 'tile_provider', 'tile_provider_style', 'tile_provider_api_key', 'maplibre_style_url', 'search_provider', 'geoapify_api_key', 'mapbox_access_token', 'hide_search', 'action_button_display', 'results_layout'], true)) {
+            if (0 === $updated && in_array($key, ['map_vendor', 'tile_provider', 'tile_provider_style', 'tile_provider_api_key', 'maplibre_style_url', 'search_provider', 'geoapify_api_key', 'mapbox_access_token', 'hide_search', 'action_button_display', 'results_layout', 'default_country', 'store_form_default_hours'], true)) {
                 $exists = $wpdb->get_var($wpdb->prepare(
                     'SELECT COUNT(*) FROM ' . ASL_PREFIX . 'configs WHERE `key` = %s',
                     $key
@@ -1992,6 +2083,111 @@ class Setting extends Base
 
         $response->msg = esc_attr__('Fields has been updated successfully.', 'asl_locator');
         $response->success = true;
+
+        return $this->send_response($response);
+    }
+
+    /**
+     * Create one custom field by internal name, only if it doesn't already
+     * exist. Unlike save_custom_fields() (a full replace of whatever the
+     * caller sends), this merges against the real saved set read fresh from
+     * the DB, so a caller that only knows about this one field — the
+     * Builder's own "Rating" element, say — can't accidentally wipe out
+     * every other custom field the site already has.
+     */
+    public function ensure_custom_field()
+    {
+        global $wpdb;
+        $prefix = ASL_PREFIX;
+
+        $response = new \stdclass();
+        $response->success = false;
+
+        $name  = isset($_POST['name']) ? sanitize_key(wp_unslash($_POST['name'])) : '';
+        $label = isset($_POST['label']) ? sanitize_text_field(wp_unslash($_POST['label'])) : '';
+        $type  = isset($_POST['type']) ? sanitize_text_field(wp_unslash($_POST['type'])) : 'text';
+
+        if (!$name || !$label) {
+            $response->error = esc_attr__('A field name and label are required.', 'asl_locator');
+            return $this->send_response($response);
+        }
+
+        $fields = \AgileStoreLocator\Helper::get_custom_fields();
+        $fields = is_array($fields) ? $fields : [];
+
+        if (isset($fields[$name])) {
+            $response->success = true;
+            $response->created = false;
+            return $this->send_response($response);
+        }
+
+        $fields[$name] = ['name' => $name, 'label' => $label, 'type' => $type, 'options' => '', 'require' => 0, 'section' => 'other', 'css_class' => '', 'platform' => ''];
+
+        $c = $wpdb->get_results("SELECT count(*) AS 'count' FROM {$prefix}settings WHERE `type` = 'fields'");
+
+        $data_params = ['content' => json_encode($fields), 'type' => 'fields'];
+
+        if ($c[0]->count >= 1) {
+            $wpdb->update($prefix . 'settings', $data_params, ['type' => 'fields']);
+        } else {
+            $wpdb->insert($prefix . 'settings', $data_params);
+        }
+
+        $response->success = true;
+        $response->created = true;
+
+        return $this->send_response($response);
+    }
+
+    /**
+     * Same safe merge as ensure_custom_field(), but for several fields in one
+     * atomic read-merge-write — used by the Builder's "Social Icons" element
+     * to add every missing platform (Facebook, Instagram, …) in a single
+     * request instead of one round trip per platform.
+     */
+    public function ensure_custom_fields()
+    {
+        global $wpdb;
+        $prefix = ASL_PREFIX;
+
+        $response = new \stdclass();
+        $response->success = false;
+
+        $incoming = isset($_POST['fields']) ? ($_POST['fields']) : [];
+        $platforms = \AgileStoreLocator\Helper::social_platforms();
+
+        $fields = \AgileStoreLocator\Helper::get_custom_fields();
+        $fields = is_array($fields) ? $fields : [];
+
+        $created = [];
+
+        foreach ($incoming as $field_key => $field) {
+            $name  = sanitize_key(wp_unslash((string) $field_key));
+            $label = isset($field['label']) ? sanitize_text_field(wp_unslash($field['label'])) : '';
+            $type  = isset($field['type']) ? sanitize_text_field(wp_unslash($field['type'])) : 'text';
+            $platform = isset($field['platform']) && isset($platforms[$field['platform']]) ? $field['platform'] : '';
+
+            if (!$name || !$label || isset($fields[$name])) {
+                continue;
+            }
+
+            $fields[$name] = ['name' => $name, 'label' => $label, 'type' => $type, 'options' => '', 'require' => 0, 'section' => 'other', 'css_class' => '', 'platform' => $platform];
+            $created[] = $name;
+        }
+
+        if (!empty($created)) {
+            $c = $wpdb->get_results("SELECT count(*) AS 'count' FROM {$prefix}settings WHERE `type` = 'fields'");
+            $data_params = ['content' => json_encode($fields), 'type' => 'fields'];
+
+            if ($c[0]->count >= 1) {
+                $wpdb->update($prefix . 'settings', $data_params, ['type' => 'fields']);
+            } else {
+                $wpdb->insert($prefix . 'settings', $data_params);
+            }
+        }
+
+        $response->success = true;
+        $response->created = $created;
 
         return $this->send_response($response);
     }

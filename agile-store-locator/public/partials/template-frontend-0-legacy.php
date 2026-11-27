@@ -112,7 +112,7 @@ $btn_text = ($all_configs['geo_button'] == '1')? asl_esc_lbl('current_location')
     class="storelocator-main asl-cont asl-template-0 asl-template-0-legacy asl-layout-<?php echo esc_attr($layout_code); ?> asl-bg-<?php echo esc_attr($all_configs['color_scheme'].$class); ?> asl-text-<?php echo esc_attr($all_configs['font_color_scheme']) ?>">
     <div class="asl-wrapper">
         <div class="<?php echo esc_attr($container_class) ?>">
-            <?php if($all_configs['gdpr'] == '1'): ?>
+            <?php if ($all_configs['gdpr'] == '1' && empty($maplibre_map_only_gdpr)): ?>
             <div class="sl-gdpr-cont">
                 <div class="gdpr-ol"></div>
                 <div class="gdpr-ol-bg">
@@ -287,7 +287,8 @@ $btn_text = ($all_configs['geo_button'] == '1')? asl_esc_lbl('current_location')
                                 </div>
                             </div>
                             <div class="<?php echo esc_attr($map_class) ?> asl-map">
-                                <div class="map-image">
+                                <div class="map-image"<?php if (!empty($maplibre_map_only_gdpr)): ?> style="position:relative"<?php endif; ?>>
+                                    <?php if (!empty($maplibre_map_only_gdpr)) include ASL_PLUGIN_PATH . 'public/partials/maplibre-gdpr.php'; ?>
                                     <div id="asl-map-canv" class="asl-map-canv"></div>
                                     <?php include ASL_PLUGIN_PATH.'public/partials/_agile_modal.php'; ?>
                                 </div>

@@ -17,6 +17,23 @@ if (! defined('ABSPATH')) {
 class Store
 {
     /**
+     * Return the SQL predicate used for stores that may be exposed publicly.
+     *
+     * Pending and disabled are legacy nullable flags. NULL and 0 both mean
+     * approved/enabled, matching the public locator's established behavior.
+     *
+     * @param string $alias Trusted internal table alias.
+     * @return string
+     */
+    public static function public_visibility_clause($alias = 's')
+    {
+        $alias = preg_replace('/[^A-Za-z0-9_]/', '', (string) $alias);
+        $prefix = $alias !== '' ? $alias . '.' : '';
+
+        return "({$prefix}`pending` IS NULL OR {$prefix}`pending` = 0) AND ({$prefix}`is_disabled` IS NULL OR {$prefix}`is_disabled` = 0)";
+    }
+
+    /**
      * [get_searchable_columns Return the list of searchable columns]
      * @return [type] [description]
      */
@@ -85,7 +102,8 @@ class Store
 
             $where_clause = 's.`slug` = %s';
 
-            $store_inst  = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$ASL_PREFIX}stores as s WHERE {$where_clause};", [$q_param]));
+            $visibility = self::public_visibility_clause('s');
+            $store_inst = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$ASL_PREFIX}stores as s WHERE {$where_clause} AND {$visibility};", [$q_param]));
 
             return $store_inst;
         }

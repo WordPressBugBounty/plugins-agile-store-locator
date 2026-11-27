@@ -133,7 +133,19 @@ class Plugin {
 				update_option('asl_category_color_schema', '1', false);
 			}
 		});
-		
+
+		// One-time default for the Builder's dummy/live preview switch: sites that
+		// already have stores open the Builder on their real data (live); empty/new
+		// sites open it on sample data (dummy) so there's something to preview.
+		// This only affects the Builder's own preview, never the real locator.
+		add_action('init', function () {
+			if (get_option('asl_data_source', false) === false) {
+				global $wpdb;
+				$total = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . ASL_PREFIX . 'stores');
+				update_option('asl_data_source', $total > 0 ? 'live' : 'dummy', false);
+			}
+		});
+
 		add_action('wp_ajax_asl_nominatim_search', array($this->public_request, 'nominatim_search'));
 		add_action('wp_ajax_nopriv_asl_nominatim_search', array($this->public_request, 'nominatim_search'));
 

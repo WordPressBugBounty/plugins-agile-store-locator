@@ -781,7 +781,7 @@ class Activator {
 			array('direction_btn','1',''),
 			array('action_button_display','both',''),
 			array('zoom_btn','1',''),
-			array('additional_info','0',''),
+			array('additional_info','1',''),
 			array('address_ddl','0',''),
 			array('locale','0',''),
 			array('tabs_layout','0',''),

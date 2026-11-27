@@ -4,6 +4,12 @@
   if (!$root.length || typeof ASL_CUSTOMIZER === 'undefined') return;
   var $fields = $('#asl-fields-section'), $load = $('#btn-asl-load_uitemp'), $save = $('#btn-asl-save_uitemp'), $reset = $('#btn-asl-reset_uitemp'), $notice = $('#asl-customizer-notice');
   var template = '', activeTab = 'design', dirty = false, loading = false, frame = document.getElementById('asl-live-preview');
+  // One spinner for both the Design tab's preview and the Builder tab's own
+  // preview — #asl-builder-preview is just a clone built from this same
+  // iframe's content (see ui-structure.js), so this iframe's own load state
+  // covers both.
+  var $previewLoading = $('.asl-preview-loading');
+  frame.addEventListener('load', function () {$previewLoading.removeClass('is-active');});
   var appearanceBaseline = {}, filterBaseline = {}, mapBaseline = {}, previewTimer, mapResizeTimer, activeDevice = 'desktop';
   function request(action, data) { return $.ajax({url: ASL_CUSTOMIZER.ajaxUrl, method: 'POST', dataType: 'json', data: $.extend({action: 'asl_ajax_handler', 'sl-action': action, 'asl-nounce': ASL_CUSTOMIZER.nonce}, data || {})}); }
   function message(text, type) { $notice.attr('class', 'asl-customizer__notice is-' + (type || 'success')).text(text).prop('hidden', false); clearTimeout(message.timer); message.timer = setTimeout(function () {$notice.prop('hidden', true);}, 4500); }
@@ -163,18 +169,47 @@
     });
   }
   function snapshot() { return JSON.stringify({design: serialize(), appearance: serializeAppearance(), filters: serializeFilters(), map: serializeMapSettings()}); }
+  var previewData = ASL_CUSTOMIZER.dataSource === 'live' ? 'live' : 'dummy';
+  function effectivePreviewData() {return activeTab === 'customizer' ? previewData : 'live';}
+  function syncPreviewDataControl() {
+    var live = previewData === 'live';
+    $('#asl-preview-data-label').text(live ? 'Live data' : 'Dummy data');
+    $('#asl-preview-data-toggle').attr({'aria-checked': String(live), title: live ? 'Switch to sample stores' : 'Use your Manage Stores data'});
+  }
+  function savePreviewData(source) { request('save_data_source', {source: source}); }
+  syncPreviewDataControl();
+  $('#asl-preview-data-toggle').on('click', function () {
+    var $toggle = $(this);
+    if ($toggle.prop('disabled')) return;
+    if (previewData === 'live') {
+      previewData = 'dummy'; syncPreviewDataControl(); reloadPreview(); savePreviewData(previewData); return;
+    }
+    $toggle.prop('disabled', true).attr('aria-busy', 'true');
+    request('preview_store_status').done(function (response) {
+      if (!response.success) {message(response.error || ASL_CUSTOMIZER.strings.error, 'error'); return;}
+      if (!response.available) {message(response.message, 'error'); return;}
+      previewData = 'live'; syncPreviewDataControl(); reloadPreview(); savePreviewData(previewData);
+    }).fail(function () {message(ASL_CUSTOMIZER.strings.error, 'error');})
+      .always(function () {$toggle.prop('disabled', false).removeAttr('aria-busy');});
+  });
   function reloadPreview() {
     clearTimeout(previewTimer);
     if (!template) return;
-    var url = new URL(ASL_CUSTOMIZER.previewUrl, window.location.href);
-    url.searchParams.set('template', template.replace(/^template-/, ''));
-    $.each(serializeAppearance(), function (key, value) {url.searchParams.set('appearance[' + key + ']', value);});
-    $.each(serializeFilters(), function (key, value) {url.searchParams.set('filters[' + key + ']', value);});
-    $.each(serializeMapSettings(), function (key, value) {url.searchParams.set('map[' + key + ']', value);});
-    $.each(layoutData(), function (key, value) {url.searchParams.set('locator_layout[' + key + ']', value);});
-    $.each(dimensionData(), function (key, value) {if (validDimension(value)) url.searchParams.set('locator_dimensions[' + key + ']', value);});
-    frame.src = url.href;
+    var dimensions = {};
+    $.each(dimensionData(), function (key, value) {if (validDimension(value)) dimensions[key] = value;});
+    $previewLoading.addClass('is-active');
+    var draftRequest = ++reloadPreview.token;
+    request('save_preview_draft', {appearance: serializeAppearance(), filters: serializeFilters(), map: serializeMapSettings(), locator_layout: layoutData(), locator_dimensions: dimensions}).done(function (response) {
+      if (draftRequest !== reloadPreview.token) return;
+      if (!response || !response.success) {$previewLoading.removeClass('is-active'); return;}
+      var url = new URL(ASL_CUSTOMIZER.previewUrl, window.location.href);
+      url.searchParams.set('template', template.replace(/^template-/, ''));
+      url.searchParams.set('preview_data', effectivePreviewData());
+      url.searchParams.set('draft', response.token);
+      frame.src = url.href;
+    }).fail(function () {if (draftRequest === reloadPreview.token) $previewLoading.removeClass('is-active');});
   }
+  reloadPreview.token = 0;
   function lighten(hex, percent) { var value = hex.replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(value)) return hex; return '#' + [0, 2, 4].map(function (offset) {var channel = parseInt(value.slice(offset, offset + 2), 16); return Math.min(255, Math.round(channel + (255 - channel) * percent / 100)).toString(16).padStart(2, '0');}).join(''); }
   function syncPrimaryColorLinks() {
     if (template !== 'template-0') return;
@@ -205,7 +240,14 @@
     applyLayoutPreview();
     applyDimensionPreview();
   }
+  function syncBuilderTab() {
+    var supported = $('#asl-ui-template').val() === 'template-0';
+    $root.find('[data-asl-tab="customizer"]').prop('hidden', !supported);
+    if (!supported && activeTab === 'customizer') showTab('design', false);
+  }
   function showTab(tab, open) {
+    if (tab === 'customizer' && template && template !== 'template-0') tab = 'design';
+    var wasOnBuilder = activeTab === 'customizer';
     activeTab = tab;
     var $tabs = $root.find('[data-asl-tab]');
     $tabs.removeClass('is-active').attr({'aria-selected': 'false', tabindex: '-1'});
@@ -214,7 +256,13 @@
     $('#asl-panel-title').text($tab.text());
     $fields.find('.asl-customizer-pane').prop('hidden', true).removeClass('is-active');
     $('#asl-pane-' + tab).prop('hidden', false).addClass('is-active');
+    if (window.ASLUIStructure) window.ASLUIStructure.activate(tab === 'customizer');
     if (open) $root.find('.asl-customizer__workspace').addClass('is-panel-open');
+    syncPreviewDataControl();
+    // Leaving/entering the Builder tab while the toggle is set to Dummy
+    // changes what the preview should actually show — refresh it right away
+    // instead of waiting for some other change to trigger a reload.
+    if (previewData === 'dummy' && wasOnBuilder !== (tab === 'customizer')) reloadPreview();
   }
   function loadTemplate() {
     if (loading) return;
@@ -226,6 +274,8 @@
       if (!response.success) {message(response.error || ASL_CUSTOMIZER.strings.error, 'error'); return;}
       template = selected;
       $fields.html(response.html);
+      if (window.ASLUIStructure) window.ASLUIStructure.load(template, $fields, request, message);
+      syncBuilderTab();
       syncPrimaryColorLinks();
       var defaultColors = $fields.find('[data-asl-default-colors]').data('asl-default-colors');
       if (defaultColors && defaultColors.primary) {
@@ -255,9 +305,10 @@
   $(frame).on('load', updatePreview);
   $('#frm-asl-ui-customizer').on('submit', function (event) {event.preventDefault(); if (!$save.prop('disabled')) $save.trigger('click');});
   $load.on('click', function () {
-    if (dirty && !window.confirm(ASL_CUSTOMIZER.strings.discard)) return;
+    if ((dirty || (window.ASLUIStructure && window.ASLUIStructure.changed())) && !window.confirm(ASL_CUSTOMIZER.strings.discard)) return;
     loadTemplate();
   });
+  $('#asl-ui-template').on('change', syncBuilderTab);
   $save.on('click', function () {
     if (!template || loading) return;
     var form = document.getElementById('frm-asl-ui-customizer'), invalid = form.querySelector(':invalid');
