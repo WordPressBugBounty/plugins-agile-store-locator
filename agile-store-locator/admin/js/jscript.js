@@ -224,23 +224,43 @@ var asl_engine = window['asl_engine'] || {};
           if (window.ASLCommonMap && (isStoreForm || isSettingsMapModal || (asl_configs && asl_configs.map_vendor === 'maplibre'))) {
             if (!map_div) return false;
             var commonLocation = {lat: hdlr.store_location[0], lng: hdlr.store_location[1]};
-            var commonPicker = ASLCommonMap.createLocationPicker({
-              container: map_div,
-              config: asl_configs || {},
-              center: commonLocation,
-              zoom: (asl_configs && asl_configs.zoom) ? parseInt(asl_configs.zoom) : 5,
-              searchZoom: 14,
-              searchInput: document.getElementById('asl-setting-search-box'),
-              latitudeInput: document.getElementById('asl_txt_lat'),
-              longitudeInput: document.getElementById('asl_txt_lng'),
-              markerUrl: ASL_Instance.url + 'icon/default.png',
-              draggable: isStoreForm || isSettingsMapModal,
-              onChange: function(location) {
-                hdlr.store_location = [location.lat, location.lng];
-                hdlr.changed = true;
-                app_engine.pages.store_changed(hdlr.store_location);
+            var commonPicker;
+            try {
+              commonPicker = ASLCommonMap.createLocationPicker({
+                container: map_div,
+                config: asl_configs || {},
+                center: commonLocation,
+                zoom: (asl_configs && asl_configs.zoom) ? parseInt(asl_configs.zoom) : 5,
+                searchZoom: 14,
+                searchInput: document.getElementById('asl-setting-search-box'),
+                latitudeInput: document.getElementById('asl_txt_lat'),
+                longitudeInput: document.getElementById('asl_txt_lng'),
+                markerUrl: ASL_Instance.url + 'icon/default.png',
+                draggable: isStoreForm || isSettingsMapModal,
+                onChange: function(location) {
+                  hdlr.store_location = [location.lat, location.lng];
+                  hdlr.changed = true;
+                  app_engine.pages.store_changed(hdlr.store_location);
+                }
+              });
+            } catch (error) {
+              hdlr.common_picker = hdlr.map_instance = hdlr.map_marker = null;
+              var $mapWarning = $('<div>', {
+                'class': 'alert alert-warning',
+                role: 'alert',
+                text: error.message
+              });
+              if (error.message === 'A Geoapify API key is required.') {
+                $mapWarning.append(' ', $('<a>', {
+                  href: 'https://www.geoapify.com/get-started-with-maps-api/',
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  text: 'Get a Geoapify API key'
+                }));
               }
-            });
+              $(map_div).empty().append($mapWarning);
+              return;
+            }
             hdlr.common_picker = commonPicker;
             hdlr.map_instance = map = commonPicker.map;
             hdlr.map_marker = commonPicker.marker;

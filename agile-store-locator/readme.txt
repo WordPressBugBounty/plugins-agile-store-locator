@@ -4,9 +4,9 @@ Author URI: https://agilelogix.com/
 Plugin URI: https://agilestorelocator.com/
 Tags: wordpress store locator, store locator wordpress, store finder, where to buy, google maps
 Requires at least: 3.3.2
-Tested up to: 7.1
+Tested up to: 7.2
 Donate link: https://agilelogix.com/product/agile-store-locator/?utm_source=wordpress-org&utm_medium=plugin&utm_campaign=free-version&utm_content=upgrade-link
-Stable tag: 1.8.11
+Stable tag: 1.8.12
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -430,6 +430,9 @@ Installation of this plugin is pretty easy.
 == Upgrade Notice ==
 
 == Changelog ==
+
+= 1.8.12 =
+* Added Map Language support for compatible MapLibre vector styles. An explicit language overrides the current WPML or WordPress site language, and labels keep their original text when a translation is unavailable.
 
 = 1.8.11 =
 * Added a drag-and-drop Builder for Template 0 to add, remove, reorder, and customize Store List and InfoBox elements.

@@ -1097,17 +1097,17 @@ if($level_mode === true){ ?>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-6 col-sm-6 col-12 mb-5 sl-complx asl-google-map-setting">
+                                        <div class="col-md-6 col-sm-6 col-12 mb-5 sl-complx">
                                             <div class="form-group d-lg-flex d-md-block">
                                                 <label class="custom-control-label"
                                                     for="asl-map_language"><?php echo esc_attr__('Map Language','asl_locator') ?></label>
                                                 <div class="form-group-inner">
                                                     <input type="text" class="form-control validate[minSize[2]]"
                                                         maxlength="5" name="data[map_language]" id="asl-map_language"
-                                                        placeholder="Example: US">
+                                                        placeholder="it">
                                                     <p class="help-p">
-                                                        <?php echo esc_attr__('Enter the language code.','asl_locator') ?>
-                                                        <a href="https://agilestorelocator.com/wiki/change-google-maps-language/"
+                                                        <?php echo esc_html__('Enter a language code such as it for Italian. Leave blank to let compatible MapLibre vector styles follow the current WPML language or the WordPress site language.','asl_locator') ?>
+                                                        <a class="asl-google-map-setting" href="https://agilestorelocator.com/wiki/change-google-maps-language/"
                                                             target="_blank" rel="nofollow"><?php echo esc_attr__('Get Code','asl_locator') ?></a>
                                                     </p>
                                                 </div>

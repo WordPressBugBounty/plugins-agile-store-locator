@@ -2603,6 +2603,16 @@ class App
         $all_attributes   = apply_filters('asl_filter_locator_attributes', $all_attributes);
 
         $script_configs = $all_configs;
+        if ('maplibre' === strtolower((string) $script_atts['map_vendor'])) {
+            $map_language = trim((string) ($all_configs['map_language'] ?? ''));
+            if ($map_language === '') {
+                $wpml_language = apply_filters('wpml_current_language', null);
+                $map_language = is_string($wpml_language) && trim($wpml_language) !== ''
+                    ? trim($wpml_language)
+                    : get_locale();
+            }
+            $script_configs['maplibre_label_language'] = $map_language;
+        }
         $script_configs['free_version'] = '1';
         $script_configs['layout'] = '0';
         if ($script_configs['template'] === '0-legacy') {
